@@ -1,0 +1,3008 @@
+Microsoft (R) Macro Assembler Version 14.29.30141.0	    06/28/22 03:05:48
+Slagalica.asm						     Page 1 - 1
+
+
+				; --------------Skocko---------------- -
+				
+				; Projekat iz Racunarske elektronike napisan koristeci Irvine32.inc biblioteku
+				; Studenti: Aleksandar Milosevic 658 / 2017 i Jelena Milovanovic 395 / 2018
+				; Slagalica.asm - Glavni asemblerski fajl
+				; Uputstvo za koriscenje kalkulatora:
+				; Odabir simbola : pritiskom na tastere "i" ili "k" se vrsi izbor trenutnog simbola
+				; Kretanje u vrsti : pritiskom na tastere "j" ili "l" se vrsi kretanje po koloni
+				; Potvrda unosa: pritiskom na taster "e", korisnik potvrdjuje svoj dotadasnji unos (unos se prihvata tek kad je korisnik odabrao sva 4 simbola u kombinaciji)
+				; Ispis konacne poruke: kada korisnik pogodi kombinaciju, ili ne uspe u 6 pokusaja da pogodi, ispisuje se konacna poruka gde se korisnik obavestava
+				; o svom uspehu i koja je bilo dobitna kombinacija
+				; Ponovni unos: nakon sto se ispise konacna poruka o krajnjem rezultatu, pritiskom na bilo koji od tastera korisnik moze ponovo da igra igru
+				
+				INCLUDE Irvine32.inc
+			      C ; Include file for Irvine32.lib             (Irvine32.inc)
+			      C 
+			      C ;OPTION CASEMAP:NONE		; optional: make identifiers case-sensitive
+			      C 
+			      C INCLUDE SmallWin.inc		; MS-Windows prototypes, structures, and constants
+			      C .NOLIST
+			      C .LIST
+			      C 
+			      C INCLUDE VirtualKeys.inc
+			      C ; VirtualKeys.inc
+			      C .NOLIST
+			      C .LIST
+			      C 
+			      C 
+			      C .NOLIST
+			      C .LIST
+			      C 
+				
+				
+				;--------------------------------------------------------------------------------------
+				;--------------------------------------------------------------------------------------
+				;----------------------------CONSTANTS FOR TABLE DRAWING-------------------------------
+				;--------------------------------------------------------------------------------------
+				;--------------------------------------------------------------------------------------
+				; ------------ - Define the grid------------------ 
+				; table lines cursor points position (uses for drawing)
+ = 00000004			lineTop = 4				
+ = 00000000			lineLeft = 0			
+ = 00000008			lineHorizontal1 = 8		
+ = 0000000C			lineHorizontal2 = 12	
+ = 00000010			lineHorizontal3 = 16	
+ = 00000014			lineHorizontal4 = 20	
+ = 00000018			lineHorizontal5 = 24	
+ = 0000001C			lineBottom = 28			
+ = 00000028			lineRight = 40			
+ = 0000000A			lineVertical1 = 10	
+ = 00000014			lineVertical2 = 20
+ = 0000001E			lineVertical3 = 30
+				
+				; ------------------Define the table size------------------ -
+ = 00000000			xmin = 0		; left edge
+ = 00000029			xmax = 41		; right edge
+ = 00000000			ymin = 0		; top
+ = 0000001D			ymax = 29		; bottom
+				
+				; ----------------Corners position-------------- -
+				
+				; ---------------- - Corners------------------------
+ = 00000000			x11 = 0
+ = 00000004			y11 = 4
+ = 00000028			x15 = 40
+ = 00000004			y15 = 4
+ = 00000000			x71 = 0
+ = 0000001C			y71 = 28
+ = 00000028			x75 = 40
+ = 0000001C			y75 = 28
+				
+				; ------------------ - Side corners----------------------
+ = 0000000A			x12 = 10
+ = 00000004			y12 = 4
+ = 00000014			x13 = 20
+ = 00000004			y13 = 4
+ = 0000001E			x14 = 30
+ = 00000004			y14 = 4
+				
+ = 00000000			x21 = 0
+ = 00000008			y21 = 8
+ = 00000028			x25 = 40
+ = 00000008			y25 = 8
+				
+ = 00000000			x31 = 0
+ = 0000000C			y31 = 12
+ = 00000028			x35 = 40
+ = 0000000C			y35 = 12
+				
+ = 00000000			x41 = 0
+ = 00000010			y41 = 16
+ = 00000028			x45 = 40
+ = 00000010			y45 = 16
+				
+ = 00000000			x51 = 0
+ = 00000014			y51 = 20
+ = 00000028			x55 = 40
+ = 00000014			y55 = 20
+				
+ = 00000000			x61 = 0
+ = 00000018			y61 = 24
+ = 00000028			x65 = 40
+ = 00000018			y65 = 24
+				
+ = 0000000A			x72 = 10
+ = 0000001C			y72 = 28
+ = 00000014			x73 = 20
+ = 0000001C			y73 = 28
+ = 0000001E			x74 = 30
+ = 0000001C			y74 = 28
+				
+				; -------------- - Central corners------------------
+ = 0000000A			x22 = 10
+ = 00000008			y22 = 8
+ = 00000014			x23 = 20
+ = 00000008			y23 = 8
+ = 0000001E			x24 = 30
+ = 00000008			y24 = 8
+				
+ = 0000000A			x32 = 10
+ = 0000000C			y32 = 12
+ = 00000014			x33 = 20
+ = 0000000C			y33 = 12
+ = 0000001E			x34 = 30
+ = 0000000C			y34 = 12
+				
+ = 0000000A			x42 = 10
+ = 00000010			y42 = 16
+ = 00000014			x43 = 20
+ = 00000010			y43 = 16
+ = 0000001E			x44 = 30
+ = 00000010			y44 = 16
+				
+ = 0000000A			x52 = 10
+ = 00000014			y52 = 20
+ = 00000014			x53 = 20
+ = 00000014			y53 = 20
+ = 0000001E			x54 = 30
+ = 00000014			y54 = 20
+				
+ = 0000000A			x62 = 10
+ = 00000018			y62 = 24
+ = 00000014			x63 = 20
+ = 00000018			y63 = 24
+ = 0000001E			x64 = 30
+ = 00000018			y64 = 24
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;--------------------------------------------------------------------------------------
+				;------------------------------CONSTANTS FOR TITLE PRINTING----------------------------
+				;--------------------------------------------------------------------------------------
+				;--------------------------------------------------------------------------------------
+				; ------------------ - Char position------------------ -
+				; first combination positions
+ = 00000001			startPosX = 1	
+ = 00000006			startPosY = 6
+				
+				; first result position of correct characters on correct place
+ = 00000031			resultFULLx = 49
+ = 00000006			result1FULLy = 6
+				
+				; first result position of correct characters but on wrong place
+ = 0000003F			resultHALFx = 63
+ = 00000006			result1HALFy = 6
+				
+				; ------------------Title position------------------ 
+				; cursor position for end title printing
+ = 0000000F			titleENDx = 15
+ = 0000001E			titleENDy = 30
+				
+				
+				;--------------------------------------------------------------------------------------
+				;--------------------------------------------------------------------------------------
+				;---------------------------------PROGRAM VARIABLES------------------------------------
+				;--------------------------------------------------------------------------------------
+				;--------------------------------------------------------------------------------------
+				
+ 00000000			.data		
+ 00000000 00			userButton byte ?				; variable for storing pressed buton ASCII code
+ 00000001 0A			incrementX byte 10				; increment/decrement on x coordinate for printing next/previous symbol
+ 00000002 04			incrementY byte 4				; increment/decrement on y coordinate for printing next/previous symbol
+				
+ 00000003 01			cursorX byte 1					; variable that is used to move cursor by x coordinate when printing is happening
+ 00000004 06			cursorY byte 6					; variable that is used to move cursor by y coordinate when printing is happening
+				
+ 00000005 06			cursorYmin byte 6				; minimum value for cursorY when is printing symbols in the table
+ 00000006 1A			cursorYmax byte 26				; maximum value for cursorY when is printing symbols in the table
+				
+ 00000007 01			cursorXpos1 byte 1				; x position of cursor for printing first symbol in combination
+ 00000008 0B			cursorXpos2 byte 11				; x position of cursor for printing second symbol in combination
+ 00000009 15			cursorXpos3 byte 21				; x position of cursor for printing 3rd symbol in combination
+ 0000000A 1F			cursorXpos4 byte 31				; x position of cursor for printing 4th symbol in combination
+				
+ 0000000B 00			totallyFound byte 00h			; totally found symbols
+ 0000000C 00			fullFound byte 00h				; symbols found but on the right place
+ 0000000D 00			halfFound byte 00h				; symbols found but not on right place
+				
+ 0000000E 00			uNUMs byte 00h					; number of user input of symbol SKOCKO
+ 0000000F 00			uNUMz byte 00h					; number of user input of symbol ZVEZDA
+ 00000010 00			uNUMp byte 00h					; number of user input of symbol PIK
+ 00000011 00			uNUMt byte 00h					; number of user input of symbol TREF
+ 00000012 00			uNUMh byte 00h					; number of user input of symbol HERC
+ 00000013 00			uNUMk byte 00h					; number of user input of symbol KARO
+				
+ 00000014 00			wNUMs byte 00h					; symbol SKOCKO number in winning combination
+ 00000015 00			wNUMz byte 00h					; symbol ZVEZDA number in winning combination
+ 00000016 00			wNUMp byte 00h					; symbol PIK number in winning combination
+ 00000017 00			wNUMt byte 00h					; symbol TREF number in winning combination
+ 00000018 00			wNUMh byte 00h					; symbol HERC number in winning combination
+ 00000019 00			wNUMk byte 00h					; symbol KARO number in winning combination
+				
+ 0000001A 00			fNUMs byte 00h					; number of symbol SKOCKO found by user
+ 0000001B 00			fNUMz byte 00h					; number of symbol ZVEZDA found by user
+ 0000001C 00			fNUMp byte 00h					; number of symbol PIK found by user
+ 0000001D 00			fNUMt byte 00h					; number of symbol TREF found by user
+ 0000001E 00			fNUMh byte 00h					; number of symbol HERC found by user
+ 0000001F 00			fNUMk byte 00h					; number of symbol KARO found by user
+				
+				
+				;------------------------------------Title definitions------------------------------------
+ 00000020 20 20 20 20 20	title1 byte "          *** Igra Skocko ***                 Pogodak        Pogodak", 0
+	   20 20 20 20 20
+	   2A 2A 2A 20 49
+	   67 72 61 20 53
+	   6B 6F 63 6B 6F
+	   20 2A 2A 2A 20
+	   20 20 20 20 20
+	   20 20 20 20 20
+	   20 20 20 20 20
+	   20 50 6F 67 6F
+	   64 61 6B 20 20
+	   20 20 20 20 20
+	   20 50 6F 67 6F
+	   64 61 6B 00
+ 00000065 20 20 7A 6E 61	title2 byte "  znak se bira na tastere 'i' ili 'k'         na mestu   ali ne na mestu", 0
+	   6B 20 73 65 20
+	   62 69 72 61 20
+	   6E 61 20 74 61
+	   73 74 65 72 65
+	   20 27 69 27 20
+	   69 6C 69 20 27
+	   6B 27 20 20 20
+	   20 20 20 20 20
+	   20 6E 61 20 6D
+	   65 73 74 75 20
+	   20 20 61 6C 69
+	   20 6E 65 20 6E
+	   61 20 6D 65 73
+	   74 75 00
+ 000000AE 70 6F 20 6B 6F	title3 byte "po kolonama se krece na tastere 'j' ili 'l'", 0
+	   6C 6F 6E 61 6D
+	   61 20 73 65 20
+	   6B 72 65 63 65
+	   20 6E 61 20 74
+	   61 73 74 65 72
+	   65 20 27 6A 27
+	   20 69 6C 69 20
+	   27 6C 27 00
+ 000000DA 6B 6F 6D 62 69	title4 byte "kombinacija se potvrdjuje na taster 'e'", 0
+	   6E 61 63 69 6A
+	   61 20 73 65 20
+	   70 6F 74 76 72
+	   64 6A 75 6A 65
+	   20 6E 61 20 74
+	   61 73 74 65 72
+	   20 27 65 27 00
+ 00000102 50 72 6F 62 61	titleTRYAGAIN byte "Probaj ponovo?", 0
+	   6A 20 70 6F 6E
+	   6F 76 6F 3F 00
+ 00000111 50 4F 47 4F 44	titleWIN byte "POGODILI STE", 0
+	   49 4C 49 20 53
+	   54 45 00
+ 0000011E 44 6F 62 69 74	titleWinningComb byte "Dobitna kombinacija je bila: ", 0
+	   6E 61 20 6B 6F
+	   6D 62 69 6E 61
+	   63 69 6A 61 20
+	   6A 65 20 62 69
+	   6C 61 3A 20 00
+ 0000013C 50 72 69 74 69	titlePressButtonNewGame byte "Pritisnite dugme da biste igrali ponovo", 0
+	   73 6E 69 74 65
+	   20 64 75 67 6D
+	   65 20 64 61 20
+	   62 69 73 74 65
+	   20 69 67 72 61
+	   6C 69 20 70 6F
+	   6E 6F 76 6F 00
+ 00000164 20 20 20 20 20	cleanEndTitle byte "                                                      ", 0
+	   20 20 20 20 20
+	   20 20 20 20 20
+	   20 20 20 20 20
+	   20 20 20 20 20
+	   20 20 20 20 20
+	   20 20 20 20 20
+	   20 20 20 20 20
+	   20 20 20 20 20
+	   20 20 20 20 20
+	   20 20 20 20 00
+				
+				;----------------------------------Important variables------------------------------------
+ 0000019B 00 00 00 00		winningComb byte 0, 0, 0, 0				; variable that stores winning combination
+ 0000019F 00			winCombGeneratedCNT byte 00h			; counter for generating winning combination
+ 000001A0 20 00			charEmpty byte ' ', 0					
+ 000001A2 69 00			buttonUp byte 'i', 0					; uses to compare ASCII code of pressed button
+ 000001A4 6A 00			buttonLeft byte 'j', 0					; uses to compare ASCII code of pressed button
+ 000001A6 6B 00			buttonDown byte 'k', 0					; uses to compare ASCII code of pressed button
+ 000001A8 6C 00			buttonRight byte 'l', 0					; uses to compare ASCII code of pressed button
+ 000001AA 65 00			buttonEnter byte 'e', 0					; uses to compare ASCII code of pressed button
+ 000001AC 00			currentColoumn byte 00h					; uses for counting current coloumn of symbol choosing
+ 000001AD 00 00 00 00		userComb byte 0, 0, 0, 0				; uses for combination check on event "pressed enter button"
+ 000001B1 00			currentSymbol byte 00h					; uses for printing choosed simbol at position of current coloumn
+ 000001B2 53 6B 6F 63 6B	symbolSkocko byte "Skocko", 0			; uses to print choosed symbol
+	   6F 00
+ 000001B9 5A 76 65 7A 64	symbolZvezda byte "Zvezda", 0			; uses to print choosed symbol
+	   61 00
+ 000001C0 50 69 6B 00		symbolPik byte "Pik", 0					; uses to print choosed symbol
+ 000001C4 54 72 65 66 00	symbolTref byte "Tref", 0				; uses to print choosed symbol
+ 000001C9 48 65 72 63 00	symbolHerc byte "Herc", 0				; uses to print choosed symbol
+ 000001CE 4B 61 72 6F 00	symbolKaro byte "Karo", 0				; uses to print choosed symbol
+ 000001D3 20 20 20 20 20	symbolEmpty byte "       ", 0			; uses to clear symbols from table
+	   20 20 00
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;**************************************************************************************
+				;--------------------------------------------------------------------------------------
+				;**************************************************************************************
+				;------------------------------------PROGRAM CODE--------------------------------------
+				;**************************************************************************************
+				;--------------------------------------------------------------------------------------
+				;**************************************************************************************
+				;--------------------------------------------------------------------------------------
+				
+ 00000000			.code		;Code of program starts here
+				
+ 00000000			main PROC
+				
+				; PROGRAM STARTS HERE
+				; --------------------------------------------------------------
+				
+				;-----------------------Color of the background-----------------
+ 00000000  B8 0000001F		mov eax, white + (blue * 16)
+ 00000005  E8 00000000 E	call SetTextColor
+ 0000000A  E8 00000000 E	call Clrscr
+				
+				; ---- - ---------------Hides the cursor-------------------------
+ 000001DB			.data
+ 000001DB 00000000		cursorInfo CONSOLE_CURSOR_INFO <>
+	   00000000
+ 000001E3 00000000		outHandle  DWORD ?
+ 0000000F			.code
+				INVOKE GetStdHandle, STD_OUTPUT_HANDLE
+ 0000000F  6A F5	   *	    push    -00000000Bh
+ 00000011  E8 00000000 E   *	    call   GetStdHandle
+ 00000016  A3 000001E3 R	mov  outHandle, eax
+				INVOKE GetConsoleCursorInfo, outHandle, ADDR cursorInfo
+ 0000001B  68 000001DB R   *	    push   OFFSET cursorInfo
+ 00000020  FF 35 000001E3 R *	    push   outHandle
+ 00000026  E8 00000000 E   *	    call   GetConsoleCursorInfo
+ 0000002B  C7 05 000001DF R	mov  cursorInfo.bVisible, 0
+	   00000000
+				INVOKE SetConsoleCursorInfo, outHandle, ADDR cursorInfo
+ 00000035  68 000001DB R   *	    push   OFFSET cursorInfo
+ 0000003A  FF 35 000001E3 R *	    push   outHandle
+ 00000040  E8 00000000 E   *	    call   SetConsoleCursorInfo
+				; -------------------------------------------------------------- -
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;--------------------------------------------------------------------------------------
+				;-----------------------------------DRAWING TABLE--------------------------------------
+				;--------------------------------------------------------------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				; ------Draw the Vertical Line 1----------------------------------------
+				; from(0, 0) --to (0, 24)
+				
+ 00000045  B2 00		mov  dl, lineLeft
+ 00000047  B6 04		mov  dh, lineTop
+ 00000049  B9 00000019		mov  ecx, lineBottom - lineTop + 1
+ 0000004E  B0 BA		mov  al, 0BAh
+				
+ 00000050			DrawLineV1 :
+ 00000050  E8 00000000 E	call Gotoxy
+ 00000055  E8 00000000 E	call WriteChar
+ 0000005A  FE C6		inc  dh
+ 0000005C  E2 F2		loop DrawLineV1
+				; ------------------------------------------------------------ -
+				
+				; ------Draw the Vertical Line 2 ----------------------------------------
+				; from(7, 0) --to(7, 24)
+				
+ 0000005E  B2 0A		mov  dl, lineVertical1
+ 00000060  B6 04		mov  dh, lineTop
+ 00000062  B9 00000019		mov  ecx, lineBottom - lineTop + 1
+ 00000067  B0 BA		mov  al, 0BAh
+				
+ 00000069			DrawLineV2 :
+ 00000069  E8 00000000 E	call Gotoxy
+ 0000006E  E8 00000000 E	call WriteChar
+ 00000073  FE C6		inc  dh
+ 00000075  E2 F2		loop DrawLineV2
+				; ------------------------------------------------------------ -
+				
+				; ------Draw the Vertical Line 3 ----------------------------------------
+				; from(14, 0) --to(14, 24)
+				
+ 00000077  B2 14		mov  dl, lineVertical2
+ 00000079  B6 04		mov  dh, lineTop
+ 0000007B  B9 00000019		mov  ecx, lineBottom - lineTop + 1
+ 00000080  B0 BA		mov  al, 0BAh
+				
+ 00000082			DrawLineV3 :
+ 00000082  E8 00000000 E	call Gotoxy
+ 00000087  E8 00000000 E	call WriteChar
+ 0000008C  FE C6		inc  dh
+ 0000008E  E2 F2		loop DrawLineV3
+				; ------------------------------------------------------------ -
+				
+				; ------Draw the Vertical Line 4 ----------------------------------------
+				; from(21, 0) --to(21, 24)
+				
+ 00000090  B2 1E		mov  dl, lineVertical3
+ 00000092  B6 04		mov  dh, lineTop
+ 00000094  B9 00000019		mov  ecx, lineBottom - lineTop + 1
+ 00000099  B0 BA		mov  al, 0BAh
+				
+ 0000009B			DrawLineV4 :
+ 0000009B  E8 00000000 E	call Gotoxy
+ 000000A0  E8 00000000 E	call WriteChar
+ 000000A5  FE C6		inc  dh
+ 000000A7  E2 F2		loop DrawLineV4
+				; ------------------------------------------------------------ -
+				
+				; ------Draw the Vertical Line 5 ----------------------------------------
+				; from(28, 0) --to(28, 24)
+				
+ 000000A9  B2 28		mov  dl, lineRight
+ 000000AB  B6 04		mov  dh, lineTop
+ 000000AD  B9 00000019		mov  ecx, lineBottom - lineTop + 1
+ 000000B2  B0 BA		mov  al, 0BAh
+				
+ 000000B4			DrawLineV5 :
+ 000000B4  E8 00000000 E	call Gotoxy
+ 000000B9  E8 00000000 E	call WriteChar
+ 000000BE  FE C6		inc  dh
+ 000000C0  E2 F2		loop DrawLineV5
+				; ------------------------------------------------------------ -
+				
+				
+				; ------Draw the Horizontal Line 1 ----------------------------------------
+				; from(0, 0) --to(28, 0)
+				
+ 000000C2  B6 04		mov  dh, lineTop
+ 000000C4  B2 00		mov  dl, lineLeft
+ 000000C6  B9 00000029		mov  ecx, lineRight - lineLeft + 1
+ 000000CB  B0 CD		mov  al, 0CDh
+				
+ 000000CD			DrawLineH1 :
+ 000000CD  E8 00000000 E	call Gotoxy
+ 000000D2  E8 00000000 E	call WriteChar
+ 000000D7  FE C2		inc  dl
+ 000000D9  E2 F2		loop DrawLineH1
+				; ------------------------------------------------------------ -
+				
+				; ------Draw the Horizontal Line 2 ----------------------------------------
+				; from(0, 4) --to(28, 4)
+				
+ 000000DB  B6 08		mov  dh, lineHorizontal1
+ 000000DD  B2 00		mov  dl, lineLeft
+ 000000DF  B9 00000029		mov  ecx, lineRight - lineLeft + 1
+ 000000E4  B0 CD		mov  al, 0CDh
+				
+ 000000E6			DrawLineH2 :
+ 000000E6  E8 00000000 E	call Gotoxy
+ 000000EB  E8 00000000 E	call WriteChar
+ 000000F0  FE C2		inc  dl
+ 000000F2  E2 F2		loop DrawLineH2
+				; ------------------------------------------------------------ -
+				
+				; ------Draw the Horizontal Line 3 ----------------------------------------
+				; from(0, 8) --to(28, 8)
+				
+ 000000F4  B6 0C		mov  dh, lineHorizontal2
+ 000000F6  B2 00		mov  dl, lineLeft
+ 000000F8  B9 00000029		mov  ecx, lineRight - lineLeft + 1
+ 000000FD  B0 CD		mov  al, 0CDh
+				
+ 000000FF			DrawLineH3 :
+ 000000FF  E8 00000000 E	call Gotoxy
+ 00000104  E8 00000000 E	call WriteChar
+ 00000109  FE C2		inc  dl
+ 0000010B  E2 F2		loop DrawLineH3
+				; ------------------------------------------------------------ -
+				
+				; ------Draw the Horizontal Line 4 ----------------------------------------
+				; from(0, 12) --to(28, 12)
+				
+ 0000010D  B6 10		mov  dh, lineHorizontal3
+ 0000010F  B2 00		mov  dl, lineLeft
+ 00000111  B9 00000029		mov  ecx, lineRight - lineLeft + 1
+ 00000116  B0 CD		mov  al, 0CDh
+				
+ 00000118			DrawLineH4 :
+ 00000118  E8 00000000 E	call Gotoxy
+ 0000011D  E8 00000000 E	call WriteChar
+ 00000122  FE C2		inc  dl
+ 00000124  E2 F2		loop DrawLineH4
+				; ------------------------------------------------------------ -
+				
+				; ------Draw the Horizontal Line 5 ----------------------------------------
+				; from(0, 16) --to(28, 16)
+				
+ 00000126  B6 14		mov  dh, lineHorizontal4
+ 00000128  B2 00		mov  dl, lineLeft
+ 0000012A  B9 00000029		mov  ecx, lineRight - lineLeft + 1
+ 0000012F  B0 CD		mov  al, 0CDh
+				
+ 00000131			DrawLineH5 :
+ 00000131  E8 00000000 E	call Gotoxy
+ 00000136  E8 00000000 E	call WriteChar
+ 0000013B  FE C2		inc  dl
+ 0000013D  E2 F2		loop DrawLineH5
+				; ------------------------------------------------------------ -
+				
+				; ------Draw the Horizontal Line 6 ----------------------------------------
+				; from(0, 20) --to(28, 20)
+				
+ 0000013F  B6 18		mov  dh, lineHorizontal5
+ 00000141  B2 00		mov  dl, lineLeft
+ 00000143  B9 00000029		mov  ecx, lineRight - lineLeft + 1
+ 00000148  B0 CD		mov  al, 0CDh
+				
+ 0000014A			DrawLineH6 :
+ 0000014A  E8 00000000 E	call Gotoxy
+ 0000014F  E8 00000000 E	call WriteChar
+ 00000154  FE C2		inc  dl
+ 00000156  E2 F2		loop DrawLineH6
+				; ------------------------------------------------------------ -
+				
+				; ------Draw the Horizontal Line 7 ----------------------------------------
+				; from(0, 24) --to(28, 24)
+				
+ 00000158  B6 1C		mov  dh, lineBottom
+ 0000015A  B2 00		mov  dl, lineLeft
+ 0000015C  B9 00000029		mov  ecx, lineRight - lineLeft + 1
+ 00000161  B0 CD		mov  al, 0CDh
+				
+ 00000163			DrawLineH7 :
+ 00000163  E8 00000000 E	call Gotoxy
+ 00000168  E8 00000000 E	call WriteChar
+ 0000016D  FE C2		inc  dl
+ 0000016F  E2 F2		loop DrawLineH7
+				; ------------------------------------------------------------ -
+				
+				; ------Draw corners----------------------------------------
+ 00000171  B0 C9		mov al, 0C9h
+ 00000173  B2 00		mov dl, x11
+ 00000175  B6 04		mov dh, y11
+				
+ 00000177  E8 00000000 E	call Gotoxy
+ 0000017C  E8 00000000 E	call WriteChar
+				
+ 00000181  B0 BB		mov al, 0BBh
+ 00000183  B2 28		mov dl, x15
+ 00000185  B6 04		mov dh, y15
+				
+ 00000187  E8 00000000 E	call Gotoxy
+ 0000018C  E8 00000000 E	call WriteChar
+				
+ 00000191  B0 BC		mov al, 0BCh
+ 00000193  B2 28		mov dl, x75
+ 00000195  B6 1C		mov dh, y75
+				
+ 00000197  E8 00000000 E	call Gotoxy
+ 0000019C  E8 00000000 E	call WriteChar
+				
+ 000001A1  B0 C8		mov al, 0C8h
+ 000001A3  B2 00		mov dl, x71
+ 000001A5  B6 1C		mov dh, y71
+				
+ 000001A7  E8 00000000 E	call Gotoxy
+ 000001AC  E8 00000000 E	call WriteChar
+				; ------------------------------------------
+				
+				; ------Draw right curve----------------------------------------
+ 000001B1  B0 CC		mov al, 0CCh
+ 000001B3  B2 00		mov dl, x21
+ 000001B5  B6 08		mov dh, y21
+				
+ 000001B7  E8 00000000 E	call Gotoxy
+ 000001BC  E8 00000000 E	call WriteChar
+				
+ 000001C1  B2 00		mov dl, x31
+ 000001C3  B6 0C		mov dh, y31
+				
+ 000001C5  E8 00000000 E	call Gotoxy
+ 000001CA  E8 00000000 E	call WriteChar
+				
+ 000001CF  B2 00		mov dl, x41
+ 000001D1  B6 10		mov dh, y41
+				
+ 000001D3  E8 00000000 E	call Gotoxy
+ 000001D8  E8 00000000 E	call WriteChar
+				
+ 000001DD  B2 00		mov dl, x51
+ 000001DF  B6 14		mov dh, y51
+				
+ 000001E1  E8 00000000 E	call Gotoxy
+ 000001E6  E8 00000000 E	call WriteChar
+				
+ 000001EB  B2 00		mov dl, x61
+ 000001ED  B6 18		mov dh, y61
+				
+ 000001EF  E8 00000000 E	call Gotoxy
+ 000001F4  E8 00000000 E	call WriteChar
+				; ------------------------------------------
+				
+				; ------Draw left curve----------------------------------------
+ 000001F9  B0 B9		mov al, 0B9h
+ 000001FB  B2 28		mov dl, x25
+ 000001FD  B6 08		mov dh, y25
+				
+ 000001FF  E8 00000000 E	call Gotoxy
+ 00000204  E8 00000000 E	call WriteChar
+				
+ 00000209  B2 28		mov dl, x35
+ 0000020B  B6 0C		mov dh, y35
+				
+ 0000020D  E8 00000000 E	call Gotoxy
+ 00000212  E8 00000000 E	call WriteChar
+				
+ 00000217  B2 28		mov dl, x45
+ 00000219  B6 10		mov dh, y45
+				
+ 0000021B  E8 00000000 E	call Gotoxy
+ 00000220  E8 00000000 E	call WriteChar
+				
+ 00000225  B2 28		mov dl, x55
+ 00000227  B6 14		mov dh, y55
+				
+ 00000229  E8 00000000 E	call Gotoxy
+ 0000022E  E8 00000000 E	call WriteChar
+				
+ 00000233  B2 28		mov dl, x65
+ 00000235  B6 18		mov dh, y65
+				
+ 00000237  E8 00000000 E	call Gotoxy
+ 0000023C  E8 00000000 E	call WriteChar
+				; ------------------------------------------
+				
+				; ------Draw down curve----------------------------------------
+ 00000241  B0 CB		mov al, 0CBh
+ 00000243  B2 0A		mov dl, x12
+ 00000245  B6 04		mov dh, y12
+				
+ 00000247  E8 00000000 E	call Gotoxy
+ 0000024C  E8 00000000 E	call WriteChar
+				
+ 00000251  B2 14		mov dl, x13
+ 00000253  B6 04		mov dh, y13
+				
+ 00000255  E8 00000000 E	call Gotoxy
+ 0000025A  E8 00000000 E	call WriteChar
+				
+ 0000025F  B2 1E		mov dl, x14
+ 00000261  B6 04		mov dh, y14
+				
+ 00000263  E8 00000000 E	call Gotoxy
+ 00000268  E8 00000000 E	call WriteChar
+				; ------------------------------------------
+				
+				; ------Draw up curve----------------------------------------
+ 0000026D  B0 CA		mov al, 0CAh
+ 0000026F  B2 0A		mov dl, x72
+ 00000271  B6 1C		mov dh, y72
+				
+ 00000273  E8 00000000 E	call Gotoxy
+ 00000278  E8 00000000 E	call WriteChar
+				
+ 0000027D  B2 14		mov dl, x73
+ 0000027F  B6 1C		mov dh, y73
+				
+ 00000281  E8 00000000 E	call Gotoxy
+ 00000286  E8 00000000 E	call WriteChar
+				
+ 0000028B  B2 1E		mov dl, x74
+ 0000028D  B6 1C		mov dh, y74
+				
+ 0000028F  E8 00000000 E	call Gotoxy
+ 00000294  E8 00000000 E	call WriteChar
+				; ------------------------------------------
+				
+				; ------Draw center----------------------------------------
+ 00000299  B0 CE		mov al, 0CEh
+				
+ 0000029B  B2 0A		mov dl, x22
+ 0000029D  B6 08		mov dh, y22
+				
+ 0000029F  E8 00000000 E	call Gotoxy
+ 000002A4  E8 00000000 E	call WriteChar
+				
+ 000002A9  B2 14		mov dl, x23
+ 000002AB  B6 08		mov dh, y23
+				
+ 000002AD  E8 00000000 E	call Gotoxy
+ 000002B2  E8 00000000 E	call WriteChar
+				
+ 000002B7  B2 1E		mov dl, x24
+ 000002B9  B6 08		mov dh, y24
+				
+ 000002BB  E8 00000000 E	call Gotoxy
+ 000002C0  E8 00000000 E	call WriteChar
+				
+ 000002C5  B2 0A		mov dl, x32
+ 000002C7  B6 0C		mov dh, y32
+				
+ 000002C9  E8 00000000 E	call Gotoxy
+ 000002CE  E8 00000000 E	call WriteChar
+				
+ 000002D3  B2 14		mov dl, x33
+ 000002D5  B6 0C		mov dh, y33
+				
+ 000002D7  E8 00000000 E	call Gotoxy
+ 000002DC  E8 00000000 E	call WriteChar
+				
+ 000002E1  B2 1E		mov dl, x34
+ 000002E3  B6 0C		mov dh, y34
+				
+ 000002E5  E8 00000000 E	call Gotoxy
+ 000002EA  E8 00000000 E	call WriteChar
+				
+ 000002EF  B2 0A		mov dl, x42
+ 000002F1  B6 10		mov dh, y42
+				
+ 000002F3  E8 00000000 E	call Gotoxy
+ 000002F8  E8 00000000 E	call WriteChar
+				
+ 000002FD  B2 14		mov dl, x43
+ 000002FF  B6 10		mov dh, y43
+				
+ 00000301  E8 00000000 E	call Gotoxy
+ 00000306  E8 00000000 E	call WriteChar
+				
+ 0000030B  B2 1E		mov dl, x44
+ 0000030D  B6 10		mov dh, y44
+				
+ 0000030F  E8 00000000 E	call Gotoxy
+ 00000314  E8 00000000 E	call WriteChar
+				
+ 00000319  B2 0A		mov dl, x52
+ 0000031B  B6 14		mov dh, y52
+				
+ 0000031D  E8 00000000 E	call Gotoxy
+ 00000322  E8 00000000 E	call WriteChar
+				
+ 00000327  B2 14		mov dl, x53
+ 00000329  B6 14		mov dh, y53
+				
+ 0000032B  E8 00000000 E	call Gotoxy
+ 00000330  E8 00000000 E	call WriteChar
+				
+ 00000335  B2 1E		mov dl, x54
+ 00000337  B6 14		mov dh, y54
+				
+ 00000339  E8 00000000 E	call Gotoxy
+ 0000033E  E8 00000000 E	call WriteChar
+				
+ 00000343  B2 0A		mov dl, x62
+ 00000345  B6 18		mov dh, y62
+				
+ 00000347  E8 00000000 E	call Gotoxy
+ 0000034C  E8 00000000 E	call WriteChar
+				
+ 00000351  B2 14		mov dl, x63
+ 00000353  B6 18		mov dh, y63
+				
+ 00000355  E8 00000000 E	call Gotoxy
+ 0000035A  E8 00000000 E	call WriteChar
+				
+ 0000035F  B2 1E		mov dl, x64
+ 00000361  B6 18		mov dh, y64
+				
+ 00000363  E8 00000000 E	call Gotoxy
+ 00000368  E8 00000000 E	call WriteChar
+				
+				
+				;--------------------PRINT Title------------
+ 0000036D  B2 00		mov dl, 0
+ 0000036F  B6 00		mov dh, 0
+ 00000371  E8 00000000 E	call Gotoxy
+				
+ 00000376  BA 00000020 R	mov edx, offset title1
+ 0000037B  E8 00000000 E	call writestring
+				
+ 00000380  B2 00		mov dl, 0
+ 00000382  B6 01		mov dh, 1
+ 00000384  E8 00000000 E	call Gotoxy
+				
+ 00000389  BA 00000065 R	mov edx, offset title2
+ 0000038E  E8 00000000 E	call writestring
+				
+ 00000393  B2 00		mov dl, 0
+ 00000395  B6 02		mov dh, 2
+ 00000397  E8 00000000 E	call Gotoxy
+				
+ 0000039C  BA 000000AE R	mov edx, offset title3
+ 000003A1  E8 00000000 E	call writestring
+				
+ 000003A6  B2 00		mov dl, 0
+ 000003A8  B6 03		mov dh, 3
+ 000003AA  E8 00000000 E	call Gotoxy
+				
+ 000003AF  BA 000000DA R	mov edx, offset title4
+ 000003B4  E8 00000000 E	call writestring
+ 000003B9  EB 57		jmp newCombination
+				
+				; -------------------Drawing ends here-----------------------
+				
+				
+				;--------------------------------------------------------------------------------------
+				;--------------------------------------------------------------------------------------
+				;----------------------------------GAME LOGIC (SOFTWARE)-------------------------------
+				;--------------------------------------------------------------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				;--------------------------------------------------------------------------------------
+				;-------------------------------Generating winning combination-------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+ 000003BB			genWinComb:
+ 000003BB  B9 00000000			mov ecx, 0
+ 000003C0  E8 00000000 E		call Randomize					; generating random number	
+ 000003C5  E8 00000000 E		call Random32
+ 000003CA  24 07			and al, 07h
+ 000003CC  3C 07			cmp al, 7
+ 000003CE  74 18			jz  winCombGenOverflow
+ 000003D0  3C 00			cmp al, 0
+ 000003D2  74 29			jz  winCombGenUnderflow
+ 000003D4  8A 0D 0000019F R		mov cl, winCombGeneratedCNT
+ 000003DA  88 81 0000019B R		mov winningComb[ecx], al
+ 000003E0  FE 05 0000019F R		inc winCombGeneratedCNT
+ 000003E6  EB 63			jmp skipWinCombGenerating
+ 000003E8			winCombGenOverflow:
+ 000003E8  8A 0D 0000019F R		mov cl, winCombGeneratedCNT
+ 000003EE  C6 81 0000019B R		mov winningComb[ecx], 6
+	   06
+ 000003F5  FE 05 0000019F R		inc winCombGeneratedCNT
+ 000003FB  EB 4E			jmp skipWinCombGenerating
+ 000003FD			winCombGenUnderflow:
+ 000003FD  8A 0D 0000019F R		mov cl, winCombGeneratedCNT
+ 00000403  C6 81 0000019B R		mov winningComb[ecx], 1
+	   01
+ 0000040A  FE 05 0000019F R		inc winCombGeneratedCNT
+ 00000410  EB 39			jmp skipWinCombGenerating
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;-------------------------------Start of new combination-------------------------------
+				;--------------------------------------------------------------------------------------
+				
+ 00000412			newCombination:
+				;cursor positioning for new combination
+ 00000412  8A 15 00000003 R		mov dl, cursorX
+ 00000418  8A 35 00000004 R		mov dh, cursorY
+ 0000041E  80 EE 01			sub dh, 1
+ 00000421  E8 00000000 E		call Gotoxy
+				
+ 00000426  B0 2A			mov al, 02ah
+ 00000428  E8 00000000 E		call WriteChar
+				
+ 0000042D  8A 15 00000003 R		mov dl, cursorX
+ 00000433  8A 35 00000004 R		mov dh, cursorY
+ 00000439  E8 00000000 E		call Gotoxy
+					
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;------------------------------------Button decoder------------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+ 0000043E			readNextButton:
+				
+ 0000043E  80 3D 0000019F R		cmp winCombGeneratedCNT, 4
+	   04
+ 00000445  0F 85 FFFFFF70		jnz genWinComb
+				
+ 0000044B			skipWinCombGenerating:
+ 0000044B  B8 00000000			mov eax, 0
+ 00000450  B9 00000000			mov ecx, 0
+					;reading user input
+ 00000455  BA 00000000 R		mov edx, offset userButton		; prepare userButton for storing
+ 0000045A  E8 00000000 E		call readchar					; read button pressed by user 
+ 0000045F  A2 00000000 R		mov userButton, al				; store ASCII code of pressed button in userButton variable
+					
+ 00000464  A0 000001A0 R		mov al, charEmpty
+ 00000469  8A 15 00000003 R		mov dl, cursorX
+ 0000046F  8A 35 00000004 R		mov dh, cursorY
+ 00000475  80 EE 01			sub dh, 1
+ 00000478  E8 00000000 E		call Gotoxy
+ 0000047D  E8 00000000 E		call WriteChar
+ 00000482  8A 15 00000003 R		mov dl, cursorX
+ 00000488  8A 35 00000004 R		mov dh, cursorY
+ 0000048E  E8 00000000 E		call Gotoxy
+				
+ 00000493  A0 00000000 R		mov al, userButton
+ 00000498  3A 05 000001A8 R		cmp al, buttonRight
+ 0000049E  74 35			jz buttonRightEvent
+ 000004A0  3A 05 000001A4 R		cmp al, buttonLeft
+ 000004A6  0F 84 0000009C		jz buttonLeftEvent
+ 000004AC  3A 05 000001A2 R		cmp al, buttonUp
+ 000004B2  0F 84 00000103		jz buttonUpEvent
+ 000004B8  3A 05 000001A6 R		cmp al, buttonDown
+ 000004BE  0F 84 000002C4		jz buttonDownEvent
+ 000004C4  3A 05 000001AA R		cmp al, buttonEnter
+ 000004CA  0F 84 000008CF		jz buttonEnterEvent
+ 000004D0  E9 FFFFFF69			jmp readNextButton
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;----------------------------Button Right Event Processing-----------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+ 000004D5			buttonRightEvent:
+					;clear star sign
+ 000004D5  8A 15 00000003 R		mov dl, cursorX					; prepare cursor x coordinate
+ 000004DB  8A 35 00000004 R		mov dh, cursorY					; prepare cursor y coordinate
+ 000004E1  80 EE 01			sub dh, 1
+ 000004E4  A0 000001A0 R		mov al, charEmpty
+ 000004E9  E8 00000000 E		call Gotoxy
+ 000004EE  E8 00000000 E		call WriteChar
+				
+ 000004F3  A0 00000003 R		mov al, cursorX
+ 000004F8  3A 05 0000000A R		cmp al, cursorXpos4		; check if cursor is at most at right that it can be
+ 000004FE  74 0D			jz coloumnOverflow				; if it is => go to overcount him to left side corner
+ 00000500  A0 00000001 R		mov al, incrementX
+ 00000505  00 05 00000003 R		add cursorX, al			; if it's not => just increment it
+ 0000050B  EB 0A			jmp moveCursorRight
+ 0000050D			coloumnOverflow:
+ 0000050D  A0 00000007 R		mov al, cursorXpos1
+ 00000512  A2 00000003 R		mov cursorX, al		; restore cursor X to it's minimum value
+				
+ 00000517			moveCursorRight:					; cursor moving process
+					;write new star sign
+ 00000517  8A 15 00000003 R		mov dl, cursorX					; prepare cursor x coordinate
+ 0000051D  8A 35 00000004 R		mov dh, cursorY					; prepare cursor y coordinate
+ 00000523  80 EE 01			sub dh, 1
+ 00000526  B0 2A			mov al, 02ah
+ 00000528  E8 00000000 E		call Gotoxy
+ 0000052D  E8 00000000 E		call WriteChar
+				
+ 00000532  8A 15 00000003 R		mov dl, cursorX					; prepare cursor x coordinate
+ 00000538  8A 35 00000004 R		mov dh, cursorY					; prepare cursor y coordinate
+ 0000053E  E8 00000000 E		call Gotoxy						; move cursor to desired position of character
+ 00000543  E9 FFFFFEF6			jmp readNextButton			; jump back to check new input (maybe playar want again to move cursor)
+				
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;----------------------------Button Left Event Processing------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+ 00000548			buttonLeftEvent:
+					;clear star sign
+ 00000548  8A 15 00000003 R		mov dl, cursorX					; prepare cursor x coordinate
+ 0000054E  8A 35 00000004 R		mov dh, cursorY					; prepare cursor y coordinate
+ 00000554  80 EE 01			sub dh, 1
+ 00000557  A0 000001A0 R		mov al, charEmpty
+ 0000055C  E8 00000000 E		call Gotoxy
+ 00000561  E8 00000000 E		call WriteChar
+				
+ 00000566  A0 00000003 R		mov al, cursorX
+ 0000056B  3A 05 00000007 R		cmp al, cursorXpos1
+ 00000571  74 0D			jz coloumnUnderflow
+ 00000573  A0 00000001 R		mov al, incrementX
+ 00000578  28 05 00000003 R		sub cursorX, al
+ 0000057E  EB 0A			jmp moveCursorLeft
+ 00000580			coloumnUnderflow:
+ 00000580  A0 0000000A R		mov al, cursorXpos4
+ 00000585  A2 00000003 R		mov cursorX, al
+				
+ 0000058A			moveCursorLeft:
+					;write new star sign
+ 0000058A  8A 15 00000003 R		mov dl, cursorX					; prepare cursor x coordinate
+ 00000590  8A 35 00000004 R		mov dh, cursorY					; prepare cursor y coordinate
+ 00000596  80 EE 01			sub dh, 1
+ 00000599  B0 2A			mov al, 02ah
+ 0000059B  E8 00000000 E		call Gotoxy
+ 000005A0  E8 00000000 E		call WriteChar
+				
+ 000005A5  8A 15 00000003 R		mov dl, cursorX
+ 000005AB  8A 35 00000004 R		mov dh, cursorY
+ 000005B1  E8 00000000 E		call Gotoxy
+ 000005B6  E9 FFFFFE83			jmp readNextButton
+				
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;----------------------------Button Up Event Processing--------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+ 000005BB			buttonUpEvent:
+ 000005BB  A0 00000003 R		mov al, cursorX
+ 000005C0  3A 05 00000007 R		cmp al, cursorXpos1
+ 000005C6  74 18			jz  decSymbol1
+ 000005C8  3A 05 00000008 R		cmp al, cursorXpos2
+ 000005CE  74 24			jz  decSymbol2
+ 000005D0  3A 05 00000009 R		cmp al, cursorXpos3
+ 000005D6  74 34			jz  decSymbol3
+ 000005D8  3A 05 0000000A R		cmp al, cursorXpos4
+ 000005DE  74 44			jz  decSymbol4
+				
+ 000005E0			decSymbol1:
+ 000005E0  80 3D 000001AD R		cmp userComb[0], 0
+	   00
+ 000005E7  74 53			jz underflowSymbol1
+ 000005E9  FE 0D 000001AD R		dec userComb[0]
+ 000005EF  E9 00000361			jmp printSymbol1
+				
+ 000005F4			decSymbol2:
+ 000005F4  80 3D 000001AE R		cmp userComb[1], 0
+	   00
+ 000005FB  0F 84 0000008E		jz underflowSymbol2
+ 00000601  FE 0D 000001AE R		dec userComb[1]
+ 00000607  E9 000003D0			jmp printSymbol2
+				
+ 0000060C			decSymbol3:
+ 0000060C  80 3D 000001AF R		cmp userComb[2], 0
+	   00
+ 00000613  0F 84 000000C9		jz underflowSymbol3
+ 00000619  FE 0D 000001AF R		dec userComb[2]
+ 0000061F  E9 00000413			jmp printSymbol3
+				
+ 00000624			decSymbol4:
+ 00000624  80 3D 000001B0 R		cmp userComb[3], 0
+	   00
+ 0000062B  0F 84 00000104		jz underflowSymbol4
+ 00000631  FE 0D 000001B0 R		dec userComb[3]
+ 00000637  E9 00000456			jmp printSymbol4
+				
+ 0000063C			underflowSymbol1:
+ 0000063C  B0 2A			mov al, 02ah
+ 0000063E  8A 15 00000003 R		mov dl, cursorX
+ 00000644  8A 35 00000004 R		mov dh, cursorY
+ 0000064A  80 EE 01			sub dh, 1
+ 0000064D  E8 00000000 E		call Gotoxy
+ 00000652  E8 00000000 E		call WriteChar
+ 00000657  8A 15 00000003 R		mov dl, cursorX
+ 0000065D  8A 35 00000004 R		mov dh, cursorY
+ 00000663  E8 00000000 E		call Gotoxy
+ 00000668  C6 05 000001AD R		mov userComb[0], 6
+	   06
+ 0000066F  BA 000001CE R		mov edx, offset symbolKaro
+ 00000674  E8 00000000 E		call writestring
+ 00000679  8A 15 00000003 R		mov dl, cursorX
+ 0000067F  8A 35 00000004 R		mov dh, cursorY
+ 00000685  E8 00000000 E		call Gotoxy
+ 0000068A  E9 FFFFFDAF			jmp readNextButton
+				
+ 0000068F			underflowSymbol2:
+ 0000068F  B0 2A			mov al, 02ah
+ 00000691  8A 15 00000003 R		mov dl, cursorX
+ 00000697  8A 35 00000004 R		mov dh, cursorY
+ 0000069D  80 EE 01			sub dh, 1
+ 000006A0  E8 00000000 E		call Gotoxy
+ 000006A5  E8 00000000 E		call WriteChar
+ 000006AA  8A 15 00000003 R		mov dl, cursorX
+ 000006B0  8A 35 00000004 R		mov dh, cursorY
+ 000006B6  E8 00000000 E		call Gotoxy
+ 000006BB  C6 05 000001AE R		mov userComb[1], 6
+	   06
+ 000006C2  BA 000001CE R		mov edx, offset symbolKaro
+ 000006C7  E8 00000000 E		call writestring
+ 000006CC  8A 15 00000003 R		mov dl, cursorX
+ 000006D2  8A 35 00000004 R		mov dh, cursorY
+ 000006D8  E8 00000000 E		call Gotoxy
+ 000006DD  E9 FFFFFD5C			jmp readNextButton
+				
+ 000006E2			underflowSymbol3:
+ 000006E2  B0 2A			mov al, 02ah
+ 000006E4  8A 15 00000003 R		mov dl, cursorX
+ 000006EA  8A 35 00000004 R		mov dh, cursorY
+ 000006F0  80 EE 01			sub dh, 1
+ 000006F3  E8 00000000 E		call Gotoxy
+ 000006F8  E8 00000000 E		call WriteChar
+ 000006FD  8A 15 00000003 R		mov dl, cursorX
+ 00000703  8A 35 00000004 R		mov dh, cursorY
+ 00000709  E8 00000000 E		call Gotoxy
+ 0000070E  C6 05 000001AF R		mov userComb[2], 6
+	   06
+ 00000715  BA 000001CE R		mov edx, offset symbolKaro
+ 0000071A  E8 00000000 E		call writestring
+ 0000071F  8A 15 00000003 R		mov dl, cursorX
+ 00000725  8A 35 00000004 R		mov dh, cursorY
+ 0000072B  E8 00000000 E		call Gotoxy
+ 00000730  E9 FFFFFD09			jmp readNextButton
+				
+ 00000735			underflowSymbol4:
+ 00000735  B0 2A			mov al, 02ah
+ 00000737  8A 15 00000003 R		mov dl, cursorX
+ 0000073D  8A 35 00000004 R		mov dh, cursorY
+ 00000743  80 EE 01			sub dh, 1
+ 00000746  E8 00000000 E		call Gotoxy
+ 0000074B  E8 00000000 E		call WriteChar
+ 00000750  8A 15 00000003 R		mov dl, cursorX
+ 00000756  8A 35 00000004 R		mov dh, cursorY
+ 0000075C  E8 00000000 E		call Gotoxy
+ 00000761  C6 05 000001B0 R		mov userComb[3], 6
+	   06
+ 00000768  BA 000001CE R		mov edx, offset symbolKaro
+ 0000076D  E8 00000000 E		call writestring
+ 00000772  8A 15 00000003 R		mov dl, cursorX
+ 00000778  8A 35 00000004 R		mov dh, cursorY
+ 0000077E  E8 00000000 E		call Gotoxy
+ 00000783  E9 FFFFFCB6			jmp readNextButton
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;----------------------------Button Down Event Processing------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+ 00000788			buttonDownEvent:
+ 00000788  A0 00000003 R		mov al, cursorX
+ 0000078D  3A 05 00000007 R		cmp al, cursorXpos1
+ 00000793  74 18			jz  incSymbol1
+ 00000795  3A 05 00000008 R		cmp al, cursorXpos2
+ 0000079B  74 24			jz  incSymbol2
+ 0000079D  3A 05 00000009 R		cmp al, cursorXpos3
+ 000007A3  74 34			jz  incSymbol3
+ 000007A5  3A 05 0000000A R		cmp al, cursorXpos4
+ 000007AB  74 44			jz  incSymbol4
+				
+ 000007AD			incSymbol1:
+ 000007AD  80 3D 000001AD R		cmp userComb[0], 6
+	   06
+ 000007B4  74 53			jz rstSymbol1
+ 000007B6  FE 05 000001AD R		inc userComb[0]
+ 000007BC  E9 00000194			jmp printSymbol1
+				
+ 000007C1			incSymbol2:
+ 000007C1  80 3D 000001AE R		cmp userComb[1], 6
+	   06
+ 000007C8  0F 84 0000008E		jz rstSymbol2
+ 000007CE  FE 05 000001AE R		inc userComb[1]
+ 000007D4  E9 00000203			jmp printSymbol2
+				
+ 000007D9			incSymbol3:
+ 000007D9  80 3D 000001AF R		cmp userComb[2], 6
+	   06
+ 000007E0  0F 84 000000C9		jz rstSymbol3
+ 000007E6  FE 05 000001AF R		inc userComb[2]
+ 000007EC  E9 00000246			jmp printSymbol3
+				
+ 000007F1			incSymbol4:
+ 000007F1  80 3D 000001B0 R		cmp userComb[3], 6
+	   06
+ 000007F8  0F 84 00000104		jz rstSymbol4
+ 000007FE  FE 05 000001B0 R		inc userComb[3]
+ 00000804  E9 00000289			jmp printSymbol4
+				
+ 00000809			rstSymbol1:
+ 00000809  B0 2A			mov al, 02ah
+ 0000080B  8A 15 00000003 R		mov dl, cursorX
+ 00000811  8A 35 00000004 R		mov dh, cursorY
+ 00000817  80 EE 01			sub dh, 1
+ 0000081A  E8 00000000 E		call Gotoxy
+ 0000081F  E8 00000000 E		call WriteChar
+ 00000824  8A 15 00000003 R		mov dl, cursorX
+ 0000082A  8A 35 00000004 R		mov dh, cursorY
+ 00000830  E8 00000000 E		call Gotoxy
+ 00000835  C6 05 000001AD R		mov userComb[0], 0
+	   00
+ 0000083C  BA 000001D3 R		mov edx, offset symbolEmpty
+ 00000841  E8 00000000 E		call writestring
+ 00000846  8A 15 00000003 R		mov dl, cursorX
+ 0000084C  8A 35 00000004 R		mov dh, cursorY
+ 00000852  E8 00000000 E		call Gotoxy
+ 00000857  E9 FFFFFBE2			jmp readNextButton
+				
+ 0000085C			rstSymbol2:
+ 0000085C  B0 2A			mov al, 02ah
+ 0000085E  8A 15 00000003 R		mov dl, cursorX
+ 00000864  8A 35 00000004 R		mov dh, cursorY
+ 0000086A  80 EE 01			sub dh, 1
+ 0000086D  E8 00000000 E		call Gotoxy
+ 00000872  E8 00000000 E		call WriteChar
+ 00000877  8A 15 00000003 R		mov dl, cursorX
+ 0000087D  8A 35 00000004 R		mov dh, cursorY
+ 00000883  E8 00000000 E		call Gotoxy
+ 00000888  C6 05 000001AE R		mov userComb[1], 0
+	   00
+ 0000088F  BA 000001D3 R		mov edx, offset symbolEmpty
+ 00000894  E8 00000000 E		call writestring
+ 00000899  8A 15 00000003 R		mov dl, cursorX
+ 0000089F  8A 35 00000004 R		mov dh, cursorY
+ 000008A5  E8 00000000 E		call Gotoxy
+ 000008AA  E9 FFFFFB8F			jmp readNextButton
+				
+ 000008AF			rstSymbol3:
+ 000008AF  B0 2A			mov al, 02ah
+ 000008B1  8A 15 00000003 R		mov dl, cursorX
+ 000008B7  8A 35 00000004 R		mov dh, cursorY
+ 000008BD  80 EE 01			sub dh, 1
+ 000008C0  E8 00000000 E		call Gotoxy
+ 000008C5  E8 00000000 E		call WriteChar
+ 000008CA  8A 15 00000003 R		mov dl, cursorX
+ 000008D0  8A 35 00000004 R		mov dh, cursorY
+ 000008D6  E8 00000000 E		call Gotoxy
+ 000008DB  C6 05 000001AF R		mov userComb[2], 0
+	   00
+ 000008E2  BA 000001D3 R		mov edx, offset symbolEmpty
+ 000008E7  E8 00000000 E		call writestring
+ 000008EC  8A 15 00000003 R		mov dl, cursorX
+ 000008F2  8A 35 00000004 R		mov dh, cursorY
+ 000008F8  E8 00000000 E		call Gotoxy
+ 000008FD  E9 FFFFFB3C			jmp readNextButton
+				
+ 00000902			rstSymbol4:
+ 00000902  B0 2A			mov al, 02ah
+ 00000904  8A 15 00000003 R		mov dl, cursorX
+ 0000090A  8A 35 00000004 R		mov dh, cursorY
+ 00000910  80 EE 01			sub dh, 1
+ 00000913  E8 00000000 E		call Gotoxy
+ 00000918  E8 00000000 E		call WriteChar
+ 0000091D  8A 15 00000003 R		mov dl, cursorX
+ 00000923  8A 35 00000004 R		mov dh, cursorY
+ 00000929  E8 00000000 E		call Gotoxy
+ 0000092E  C6 05 000001B0 R		mov userComb[3], 0
+	   00
+ 00000935  BA 000001D3 R		mov edx, offset symbolEmpty
+ 0000093A  E8 00000000 E		call writestring
+ 0000093F  8A 15 00000003 R		mov dl, cursorX
+ 00000945  8A 35 00000004 R		mov dh, cursorY
+ 0000094B  E8 00000000 E		call Gotoxy
+ 00000950  E9 FFFFFAE9			jmp readNextButton
+				
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;------------------------Symbols printing (decoding which one)-------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+ 00000955			printSymbol1:
+ 00000955  B0 2A			mov al, 02ah
+ 00000957  8A 15 00000003 R		mov dl, cursorX
+ 0000095D  8A 35 00000004 R		mov dh, cursorY
+ 00000963  80 EE 01			sub dh, 1
+ 00000966  E8 00000000 E		call Gotoxy
+ 0000096B  E8 00000000 E		call WriteChar
+ 00000970  8A 15 00000003 R		mov dl, cursorX
+ 00000976  8A 35 00000004 R		mov dh, cursorY
+ 0000097C  E8 00000000 E		call Gotoxy
+ 00000981  80 3D 000001AD R		cmp userComb[0], 0
+	   00
+ 00000988  0F 84 0000015B		jz printEmpty
+ 0000098E  80 3D 000001AD R		cmp userComb[0], 1
+	   01
+ 00000995  0F 84 0000019A		jz printSkocko
+ 0000099B  80 3D 000001AD R		cmp userComb[0], 2
+	   02
+ 000009A2  0F 84 000001F4		jz printZvezda
+ 000009A8  80 3D 000001AD R		cmp userComb[0], 3
+	   03
+ 000009AF  0F 84 0000024E		jz printPik
+ 000009B5  80 3D 000001AD R		cmp userComb[0], 4
+	   04
+ 000009BC  0F 84 000002A8		jz printTref
+ 000009C2  80 3D 000001AD R		cmp userComb[0], 5
+	   05
+ 000009C9  0F 84 00000302		jz printHerc
+ 000009CF  80 3D 000001AD R		cmp userComb[0], 6
+	   06
+ 000009D6  0F 84 0000035C		jz printKaro
+				
+				
+ 000009DC			printSymbol2:
+ 000009DC  80 3D 000001AE R		cmp userComb[1], 0
+	   00
+ 000009E3  0F 84 00000100		jz printEmpty
+ 000009E9  80 3D 000001AE R		cmp userComb[1], 1
+	   01
+ 000009F0  0F 84 0000013F		jz printSkocko
+ 000009F6  80 3D 000001AE R		cmp userComb[1], 2
+	   02
+ 000009FD  0F 84 00000199		jz printZvezda
+ 00000A03  80 3D 000001AE R		cmp userComb[1], 3
+	   03
+ 00000A0A  0F 84 000001F3		jz printPik
+ 00000A10  80 3D 000001AE R		cmp userComb[1], 4
+	   04
+ 00000A17  0F 84 0000024D		jz printTref
+ 00000A1D  80 3D 000001AE R		cmp userComb[1], 5
+	   05
+ 00000A24  0F 84 000002A7		jz printHerc
+ 00000A2A  80 3D 000001AE R		cmp userComb[1], 6
+	   06
+ 00000A31  0F 84 00000301		jz printKaro
+				
+ 00000A37			printSymbol3:
+ 00000A37  80 3D 000001AF R		cmp userComb[2], 0
+	   00
+ 00000A3E  0F 84 000000A5		jz printEmpty
+ 00000A44  80 3D 000001AF R		cmp userComb[2], 1
+	   01
+ 00000A4B  0F 84 000000E4		jz printSkocko
+ 00000A51  80 3D 000001AF R		cmp userComb[2], 2
+	   02
+ 00000A58  0F 84 0000013E		jz printZvezda
+ 00000A5E  80 3D 000001AF R		cmp userComb[2], 3
+	   03
+ 00000A65  0F 84 00000198		jz printPik
+ 00000A6B  80 3D 000001AF R		cmp userComb[2], 4
+	   04
+ 00000A72  0F 84 000001F2		jz printTref
+ 00000A78  80 3D 000001AF R		cmp userComb[2], 5
+	   05
+ 00000A7F  0F 84 0000024C		jz printHerc
+ 00000A85  80 3D 000001AF R		cmp userComb[2], 6
+	   06
+ 00000A8C  0F 84 000002A6		jz printKaro
+				
+ 00000A92			printSymbol4:
+ 00000A92  80 3D 000001B0 R		cmp userComb[3], 0
+	   00
+ 00000A99  74 4E			jz printEmpty
+ 00000A9B  80 3D 000001B0 R		cmp userComb[3], 1
+	   01
+ 00000AA2  0F 84 0000008D		jz printSkocko
+ 00000AA8  80 3D 000001B0 R		cmp userComb[3], 2
+	   02
+ 00000AAF  0F 84 000000E7		jz printZvezda
+ 00000AB5  80 3D 000001B0 R		cmp userComb[3], 3
+	   03
+ 00000ABC  0F 84 00000141		jz printPik
+ 00000AC2  80 3D 000001B0 R		cmp userComb[3], 4
+	   04
+ 00000AC9  0F 84 0000019B		jz printTref
+ 00000ACF  80 3D 000001B0 R		cmp userComb[3], 5
+	   05
+ 00000AD6  0F 84 000001F5		jz printHerc
+ 00000ADC  80 3D 000001B0 R		cmp userComb[3], 6
+	   06
+ 00000AE3  0F 84 0000024F		jz printKaro
+				
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;----------------Symbols printing ("phisical" process of printing them)----------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+				
+ 00000AE9			printEmpty:
+ 00000AE9  B0 2A			mov al, 02ah
+ 00000AEB  8A 15 00000003 R		mov dl, cursorX
+ 00000AF1  8A 35 00000004 R		mov dh, cursorY
+ 00000AF7  80 EE 01			sub dh, 1
+ 00000AFA  E8 00000000 E		call Gotoxy
+ 00000AFF  E8 00000000 E		call WriteChar
+ 00000B04  8A 15 00000003 R		mov dl, cursorX
+ 00000B0A  8A 35 00000004 R		mov dh, cursorY
+ 00000B10  E8 00000000 E		call Gotoxy
+ 00000B15  BA 000001D3 R		mov edx, offset symbolEmpty
+ 00000B1A  E8 00000000 E		call writestring
+ 00000B1F  8A 15 00000003 R		mov dl, cursorX
+ 00000B25  8A 35 00000004 R		mov dh, cursorY
+ 00000B2B  E8 00000000 E		call Gotoxy
+ 00000B30  E9 FFFFF909			jmp readNextButton
+				
+ 00000B35			printSkocko:
+ 00000B35  B0 2A			mov al, 02ah
+ 00000B37  8A 15 00000003 R		mov dl, cursorX
+ 00000B3D  8A 35 00000004 R		mov dh, cursorY
+ 00000B43  80 EE 01			sub dh, 1
+ 00000B46  E8 00000000 E		call Gotoxy
+ 00000B4B  E8 00000000 E		call WriteChar
+ 00000B50  8A 15 00000003 R		mov dl, cursorX
+ 00000B56  8A 35 00000004 R		mov dh, cursorY
+ 00000B5C  E8 00000000 E		call Gotoxy
+ 00000B61  BA 000001D3 R		mov edx, offset symbolEmpty
+ 00000B66  E8 00000000 E		call writestring
+ 00000B6B  8A 15 00000003 R		mov dl, cursorX
+ 00000B71  8A 35 00000004 R		mov dh, cursorY
+ 00000B77  E8 00000000 E		call Gotoxy
+ 00000B7C  BA 000001B2 R		mov edx, offset symbolSkocko
+ 00000B81  E8 00000000 E		call writestring
+ 00000B86  8A 15 00000003 R		mov dl, cursorX
+ 00000B8C  8A 35 00000004 R		mov dh, cursorY
+ 00000B92  E8 00000000 E		call Gotoxy
+ 00000B97  E9 FFFFF8A2			jmp readNextButton
+				
+ 00000B9C			printZvezda:
+ 00000B9C  B0 2A			mov al, 02ah
+ 00000B9E  8A 15 00000003 R		mov dl, cursorX
+ 00000BA4  8A 35 00000004 R		mov dh, cursorY
+ 00000BAA  80 EE 01			sub dh, 1
+ 00000BAD  E8 00000000 E		call Gotoxy
+ 00000BB2  E8 00000000 E		call WriteChar
+ 00000BB7  8A 15 00000003 R		mov dl, cursorX
+ 00000BBD  8A 35 00000004 R		mov dh, cursorY
+ 00000BC3  E8 00000000 E		call Gotoxy
+ 00000BC8  BA 000001D3 R		mov edx, offset symbolEmpty
+ 00000BCD  E8 00000000 E		call writestring
+ 00000BD2  8A 15 00000003 R		mov dl, cursorX
+ 00000BD8  8A 35 00000004 R		mov dh, cursorY
+ 00000BDE  E8 00000000 E		call Gotoxy
+ 00000BE3  BA 000001B9 R		mov edx, offset symbolZvezda
+ 00000BE8  E8 00000000 E		call writestring
+ 00000BED  8A 15 00000003 R		mov dl, cursorX
+ 00000BF3  8A 35 00000004 R		mov dh, cursorY
+ 00000BF9  E8 00000000 E		call Gotoxy
+ 00000BFE  E9 FFFFF83B			jmp readNextButton
+				
+ 00000C03			printPik:
+ 00000C03  B0 2A			mov al, 02ah
+ 00000C05  8A 15 00000003 R		mov dl, cursorX
+ 00000C0B  8A 35 00000004 R		mov dh, cursorY
+ 00000C11  80 EE 01			sub dh, 1
+ 00000C14  E8 00000000 E		call Gotoxy
+ 00000C19  E8 00000000 E		call WriteChar
+ 00000C1E  8A 15 00000003 R		mov dl, cursorX
+ 00000C24  8A 35 00000004 R		mov dh, cursorY
+ 00000C2A  E8 00000000 E		call Gotoxy
+ 00000C2F  BA 000001D3 R		mov edx, offset symbolEmpty
+ 00000C34  E8 00000000 E		call writestring
+ 00000C39  8A 15 00000003 R		mov dl, cursorX
+ 00000C3F  8A 35 00000004 R		mov dh, cursorY
+ 00000C45  E8 00000000 E		call Gotoxy
+ 00000C4A  BA 000001C0 R		mov edx, offset symbolPik
+ 00000C4F  E8 00000000 E		call writestring
+ 00000C54  8A 15 00000003 R		mov dl, cursorX
+ 00000C5A  8A 35 00000004 R		mov dh, cursorY
+ 00000C60  E8 00000000 E		call Gotoxy
+ 00000C65  E9 FFFFF7D4			jmp readNextButton
+				
+ 00000C6A			printTref:
+ 00000C6A  B0 2A			mov al, 02ah
+ 00000C6C  8A 15 00000003 R		mov dl, cursorX
+ 00000C72  8A 35 00000004 R		mov dh, cursorY
+ 00000C78  80 EE 01			sub dh, 1
+ 00000C7B  E8 00000000 E		call Gotoxy
+ 00000C80  E8 00000000 E		call WriteChar
+ 00000C85  8A 15 00000003 R		mov dl, cursorX
+ 00000C8B  8A 35 00000004 R		mov dh, cursorY
+ 00000C91  E8 00000000 E		call Gotoxy
+ 00000C96  BA 000001D3 R		mov edx, offset symbolEmpty
+ 00000C9B  E8 00000000 E		call writestring
+ 00000CA0  8A 15 00000003 R		mov dl, cursorX
+ 00000CA6  8A 35 00000004 R		mov dh, cursorY
+ 00000CAC  E8 00000000 E		call Gotoxy
+ 00000CB1  BA 000001C4 R		mov edx, offset symbolTref
+ 00000CB6  E8 00000000 E		call writestring
+ 00000CBB  8A 15 00000003 R		mov dl, cursorX
+ 00000CC1  8A 35 00000004 R		mov dh, cursorY
+ 00000CC7  E8 00000000 E		call Gotoxy
+ 00000CCC  E9 FFFFF76D			jmp readNextButton
+				
+ 00000CD1			printHerc:
+ 00000CD1  B0 2A			mov al, 02ah
+ 00000CD3  8A 15 00000003 R		mov dl, cursorX
+ 00000CD9  8A 35 00000004 R		mov dh, cursorY
+ 00000CDF  80 EE 01			sub dh, 1
+ 00000CE2  E8 00000000 E		call Gotoxy
+ 00000CE7  E8 00000000 E		call WriteChar
+ 00000CEC  8A 15 00000003 R		mov dl, cursorX
+ 00000CF2  8A 35 00000004 R		mov dh, cursorY
+ 00000CF8  E8 00000000 E		call Gotoxy
+ 00000CFD  BA 000001D3 R		mov edx, offset symbolEmpty
+ 00000D02  E8 00000000 E		call writestring
+ 00000D07  8A 15 00000003 R		mov dl, cursorX
+ 00000D0D  8A 35 00000004 R		mov dh, cursorY
+ 00000D13  E8 00000000 E		call Gotoxy
+ 00000D18  BA 000001C9 R		mov edx, offset symbolHerc
+ 00000D1D  E8 00000000 E		call writestring
+ 00000D22  8A 15 00000003 R		mov dl, cursorX
+ 00000D28  8A 35 00000004 R		mov dh, cursorY
+ 00000D2E  E8 00000000 E		call Gotoxy
+ 00000D33  E9 FFFFF706			jmp readNextButton
+				
+ 00000D38			printKaro:
+ 00000D38  B0 2A			mov al, 02ah
+ 00000D3A  8A 15 00000003 R		mov dl, cursorX
+ 00000D40  8A 35 00000004 R		mov dh, cursorY
+ 00000D46  80 EE 01			sub dh, 1
+ 00000D49  E8 00000000 E		call Gotoxy
+ 00000D4E  E8 00000000 E		call WriteChar
+ 00000D53  8A 15 00000003 R		mov dl, cursorX
+ 00000D59  8A 35 00000004 R		mov dh, cursorY
+ 00000D5F  E8 00000000 E		call Gotoxy
+ 00000D64  BA 000001D3 R		mov edx, offset symbolEmpty
+ 00000D69  E8 00000000 E		call writestring
+ 00000D6E  8A 15 00000003 R		mov dl, cursorX
+ 00000D74  8A 35 00000004 R		mov dh, cursorY
+ 00000D7A  E8 00000000 E		call Gotoxy
+ 00000D7F  BA 000001CE R		mov edx, offset symbolKaro
+ 00000D84  E8 00000000 E		call writestring
+ 00000D89  8A 15 00000003 R		mov dl, cursorX
+ 00000D8F  8A 35 00000004 R		mov dh, cursorY
+ 00000D95  E8 00000000 E		call Gotoxy
+ 00000D9A  E9 FFFFF69F			jmp readNextButton
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;------------------------------Check user's combination--------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+ 00000D9F			buttonEnterEvent:
+ 00000D9F  A0 00000000 R		mov al, userButton
+ 00000DA4  3A 05 000001AA R		cmp al, buttonEnter
+ 00000DAA  80 3D 000001AD R		cmp userComb[0], 0
+	   00
+ 00000DB1  0F 84 FFFFF687		jz readNextButton
+ 00000DB7  80 3D 000001AE R		cmp userComb[1], 0
+	   00
+ 00000DBE  0F 84 FFFFF67A		jz readNextButton
+ 00000DC4  80 3D 000001AF R		cmp userComb[2], 0
+	   00
+ 00000DCB  0F 84 FFFFF66D		jz readNextButton
+ 00000DD1  80 3D 000001B0 R		cmp userComb[3], 0
+	   00
+ 00000DD8  0F 84 FFFFF660		jz readNextButton
+				
+ 00000DDE  EB 00			jmp countFullFound
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;-------------------Count correct symbols on correct position--------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+ 00000DE0			countFullFound:
+ 00000DE0  A0 0000019B R		mov al, winningComb[0]
+ 00000DE5  3A 05 000001AD R		cmp al, userComb[0]
+ 00000DEB  75 06			jnz checkSecondSymbol
+ 00000DED  FE 05 0000000C R		inc fullFound
+ 00000DF3			checkSecondSymbol:
+ 00000DF3  A0 0000019C R		mov al, winningComb[1]
+ 00000DF8  3A 05 000001AE R		cmp al, userComb[1]
+ 00000DFE  75 06			jnz checkThirdSymbol
+ 00000E00  FE 05 0000000C R		inc fullFound
+ 00000E06			checkThirdSymbol:
+ 00000E06  A0 0000019D R		mov al, winningComb[2]
+ 00000E0B  3A 05 000001AF R		cmp al, userComb[2]
+ 00000E11  75 06			jnz checkFourthSymbol
+ 00000E13  FE 05 0000000C R		inc fullFound
+ 00000E19			checkFourthSymbol:
+ 00000E19  A0 0000019E R		mov al, winningComb[3]
+ 00000E1E  3A 05 000001B0 R		cmp al, userComb[3]
+ 00000E24  75 06			jnz countWS
+ 00000E26  FE 05 0000000C R		inc fullFound
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;-----------------------Count winning combination symbols------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+ 00000E2C			countWS:
+ 00000E2C  B9 00000000			mov ecx, 0
+ 00000E31			CWloop:							; counting winning symbols loop
+ 00000E31  83 F9 04			cmp ecx, 4
+ 00000E34  74 6C			jz countUS
+ 00000E36  80 B9 0000019B R		cmp winningComb[ecx], 1
+	   01
+ 00000E3D  74 2D			jz CWs
+ 00000E3F  80 B9 0000019B R		cmp winningComb[ecx], 2
+	   02
+ 00000E46  74 2D			jz CWz
+ 00000E48  80 B9 0000019B R		cmp winningComb[ecx], 3
+	   03
+ 00000E4F  74 2D			jz CWp
+ 00000E51  80 B9 0000019B R		cmp winningComb[ecx], 4
+	   04
+ 00000E58  74 2D			jz CWt
+ 00000E5A  80 B9 0000019B R		cmp winningComb[ecx], 5
+	   05
+ 00000E61  74 2D			jz CWh
+ 00000E63  80 B9 0000019B R		cmp winningComb[ecx], 6
+	   06
+ 00000E6A  74 2D			jz CWk	
+				
+ 00000E6C			CWs:
+ 00000E6C  FE 05 00000014 R		inc wNUMs
+ 00000E72  41				inc ecx
+ 00000E73  EB BC			jmp CWloop
+ 00000E75			CWz:
+ 00000E75  FE 05 00000015 R		inc wNUMz
+ 00000E7B  41				inc ecx
+ 00000E7C  EB B3			jmp CWloop
+ 00000E7E			CWp:
+ 00000E7E  FE 05 00000016 R		inc wNUMp
+ 00000E84  41				inc ecx
+ 00000E85  EB AA			jmp CWloop
+ 00000E87			CWt:
+ 00000E87  FE 05 00000017 R		inc wNUMt
+ 00000E8D  41				inc ecx
+ 00000E8E  EB A1			jmp CWloop
+ 00000E90			CWh:
+ 00000E90  FE 05 00000018 R		inc wNUMh
+ 00000E96  41				inc ecx
+ 00000E97  EB 98			jmp CWloop
+ 00000E99			CWk:
+ 00000E99  FE 05 00000019 R		inc wNUMk
+ 00000E9F  41				inc ecx
+ 00000EA0  EB 8F			jmp CWloop
+				
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;-----------------------Count user combination symbols---------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+ 00000EA2			countUS:
+ 00000EA2  B9 00000000			mov ecx, 0
+ 00000EA7			CUloop:							; counting user symbols loop
+ 00000EA7  83 F9 04			cmp ecx, 4
+ 00000EAA  74 6C			jz calculateResult
+ 00000EAC  80 B9 000001AD R		cmp userComb[ecx], 1
+	   01
+ 00000EB3  74 2D			jz CUs
+ 00000EB5  80 B9 000001AD R		cmp userComb[ecx], 2
+	   02
+ 00000EBC  74 2D			jz CUz
+ 00000EBE  80 B9 000001AD R		cmp userComb[ecx], 3
+	   03
+ 00000EC5  74 2D			jz CUp
+ 00000EC7  80 B9 000001AD R		cmp userComb[ecx], 4
+	   04
+ 00000ECE  74 2D			jz CUt
+ 00000ED0  80 B9 000001AD R		cmp userComb[ecx], 5
+	   05
+ 00000ED7  74 2D			jz CUh
+ 00000ED9  80 B9 000001AD R		cmp userComb[ecx], 6
+	   06
+ 00000EE0  74 2D			jz CUk	
+				
+ 00000EE2			CUs:
+ 00000EE2  FE 05 0000000E R		inc uNUMs
+ 00000EE8  41				inc ecx
+ 00000EE9  EB BC			jmp CUloop
+ 00000EEB			CUz:
+ 00000EEB  FE 05 0000000F R		inc uNUMz
+ 00000EF1  41				inc ecx
+ 00000EF2  EB B3			jmp CUloop
+ 00000EF4			CUp:
+ 00000EF4  FE 05 00000010 R		inc uNUMp
+ 00000EFA  41				inc ecx
+ 00000EFB  EB AA			jmp CUloop
+ 00000EFD			CUt:
+ 00000EFD  FE 05 00000011 R		inc uNUMt
+ 00000F03  41				inc ecx
+ 00000F04  EB A1			jmp CUloop
+ 00000F06			CUh:
+ 00000F06  FE 05 00000012 R		inc uNUMh
+ 00000F0C  41				inc ecx
+ 00000F0D  EB 98			jmp CUloop
+ 00000F0F			CUk:
+ 00000F0F  FE 05 00000013 R		inc uNUMk
+ 00000F15  41				inc ecx
+ 00000F16  EB 8F			jmp CUloop
+				
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;--------Calculate tottaly guessed symbols (on right place + on wrong place)-----------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+				
+ 00000F18			calculateResult:
+ 00000F18  B4 00			mov ah, 0
+ 00000F1A			fNUMsCNT:					; skocko
+ 00000F1A  A0 00000014 R		mov al, wNUMs
+ 00000F1F  2A 05 0000000E R		sub al, uNUMs
+ 00000F25  78 0C			js  fNUMsNeg
+ 00000F27  A0 0000000E R		mov al, uNUMs
+ 00000F2C  A2 0000001A R		mov fNUMs, al
+ 00000F31  EB 0A			jmp fNUMzCNT
+ 00000F33			fNUMsNeg:
+ 00000F33  A0 00000014 R		mov al, wNUMs
+ 00000F38  A2 0000001A R		mov fNUMs, al
+				
+ 00000F3D			fNUMzCNT:					; zvezda
+ 00000F3D  A0 00000015 R		mov al, wNUMz
+ 00000F42  2A 05 0000000F R		sub al, uNUMz
+ 00000F48  78 0C			js  fNUMzNeg
+ 00000F4A  A0 0000000F R		mov al, uNUMz
+ 00000F4F  A2 0000001B R		mov fNUMz, al
+ 00000F54  EB 0A			jmp fNUMpCNT
+ 00000F56			fNUMzNeg:
+ 00000F56  A0 00000015 R		mov al, wNUMz
+ 00000F5B  A2 0000001B R		mov fNUMz, al
+				
+ 00000F60			fNUMpCNT:					; pik
+ 00000F60  A0 00000016 R		mov al, wNUMp
+ 00000F65  2A 05 00000010 R		sub al, uNUMp
+ 00000F6B  78 0C			js  fNUMpNeg
+ 00000F6D  A0 00000010 R		mov al, uNUMp
+ 00000F72  A2 0000001C R		mov fNUMp, al
+ 00000F77  EB 0A			jmp fNUMtCNT
+ 00000F79			fNUMpNeg:
+ 00000F79  A0 00000016 R		mov al, wNUMp
+ 00000F7E  A2 0000001C R		mov fNUMp, al
+				
+ 00000F83			fNUMtCNT:					; tref
+ 00000F83  A0 00000017 R		mov al, wNUMt
+ 00000F88  2A 05 00000011 R		sub al, uNUMt
+ 00000F8E  78 0C			js  fNUMtNeg
+ 00000F90  A0 00000011 R		mov al, uNUMt
+ 00000F95  A2 0000001D R		mov fNUMt, al
+ 00000F9A  EB 0A			jmp fNUMhCNT
+ 00000F9C			fNUMtNeg:
+ 00000F9C  A0 00000017 R		mov al, wNUMt
+ 00000FA1  A2 0000001D R		mov fNUMt, al
+				
+ 00000FA6			fNUMhCNT:					; herc
+ 00000FA6  A0 00000018 R		mov al, wNUMh
+ 00000FAB  2A 05 00000012 R		sub al, uNUMh
+ 00000FB1  78 0C			js  fNUMhNeg
+ 00000FB3  A0 00000012 R		mov al, uNUMh
+ 00000FB8  A2 0000001E R		mov fNUMh, al
+ 00000FBD  EB 0A			jmp fNUMkCNT
+ 00000FBF			fNUMhNeg:
+ 00000FBF  A0 00000018 R		mov al, wNUMh
+ 00000FC4  A2 0000001E R		mov fNUMh, al
+				
+ 00000FC9			fNUMkCNT:					; karo
+ 00000FC9  A0 00000019 R		mov al, wNUMk
+ 00000FCE  2A 05 00000013 R		sub al, uNUMk
+ 00000FD4  78 0C			js  fNUMkNeg
+ 00000FD6  A0 00000013 R		mov al, uNUMk
+ 00000FDB  A2 0000001F R		mov fNUMk, al
+ 00000FE0  EB 0A			jmp calcHALFfound
+ 00000FE2			fNUMkNeg:
+ 00000FE2  A0 00000019 R		mov al, wNUMk
+ 00000FE7  A2 0000001F R		mov fNUMk, al
+				
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;---------------------Calculate guessed symbols on wrong place-------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+				
+ 00000FEC			calcHALFfound:
+ 00000FEC  66| B8 0000			mov ax, 0
+ 00000FF0  C6 05 0000000B R		mov totallyFound, 0
+	   00
+				
+ 00000FF7  A0 0000001A R		mov al, fNUMs
+ 00000FFC  02 05 0000001B R		add al, fNUMz
+ 00001002  02 05 0000001C R		add al, fNUMp
+ 00001008  02 05 0000001D R		add al, fNUMt
+ 0000100E  02 05 0000001E R		add al, fNUMh
+ 00001014  02 05 0000001F R		add al, fNUMk
+ 0000101A  A2 0000000B R		mov totallyFound, al
+				
+ 0000101F  C6 05 0000000D R		mov halfFound, 0
+	   00
+ 00001026  66| B8 0000			mov ax, 0 
+ 0000102A  A0 0000000B R		mov al, totallyFound
+ 0000102F  2A 05 0000000C R		sub al, fullFound
+ 00001035  A2 0000000D R		mov halfFound, al
+ 0000103A  EB 00			jmp printFullResult
+				
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;-------------------Print result of fully correct symbols------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+ 0000103C			printFullResult:
+				
+ 0000103C  80 3D 0000000C R		cmp fullFound, 0
+	   00
+ 00001043  74 24			jz printFull0
+ 00001045  80 3D 0000000C R		cmp fullFound, 1
+	   01
+ 0000104C  74 31			jz printFull1
+ 0000104E  80 3D 0000000C R		cmp fullFound, 2
+	   02
+ 00001055  74 3E			jz printFull2
+ 00001057  80 3D 0000000C R		cmp fullFound, 3
+	   03
+ 0000105E  74 4B			jz printFull3
+ 00001060  80 3D 0000000C R		cmp fullFound, 4
+	   04
+ 00001067  74 58			jz printFull4
+				
+ 00001069			printFull0:
+ 00001069  B0 30			mov al, 030h
+ 0000106B  B2 31			mov dl, resultFULLx
+ 0000106D  8A 35 00000004 R		mov dh, cursorY
+				
+ 00001073  E8 00000000 E		call Gotoxy
+ 00001078  E8 00000000 E		call WriteChar
+ 0000107D  EB 58			jmp printHalfResult
+				
+ 0000107F			printFull1:
+ 0000107F  B0 31			mov al, 031h
+ 00001081  B2 31			mov dl, resultFULLx
+ 00001083  8A 35 00000004 R		mov dh, cursorY
+				
+ 00001089  E8 00000000 E		call Gotoxy
+ 0000108E  E8 00000000 E		call WriteChar
+ 00001093  EB 42			jmp printHalfResult
+				
+ 00001095			printFull2:
+ 00001095  B0 32			mov al, 032h
+ 00001097  B2 31			mov dl, resultFULLx
+ 00001099  8A 35 00000004 R		mov dh, cursorY
+				
+ 0000109F  E8 00000000 E		call Gotoxy
+ 000010A4  E8 00000000 E		call WriteChar
+ 000010A9  EB 2C			jmp printHalfResult
+				
+ 000010AB			printFull3:
+ 000010AB  B0 33			mov al, 033h
+ 000010AD  B2 31			mov dl, resultFULLx
+ 000010AF  8A 35 00000004 R		mov dh, cursorY
+				
+ 000010B5  E8 00000000 E		call Gotoxy
+ 000010BA  E8 00000000 E		call WriteChar
+ 000010BF  EB 16			jmp printHalfResult
+				
+ 000010C1			printFull4:
+ 000010C1  B0 34			mov al, 034h
+ 000010C3  B2 31			mov dl, resultFULLx
+ 000010C5  8A 35 00000004 R		mov dh, cursorY
+				
+ 000010CB  E8 00000000 E		call Gotoxy
+ 000010D0  E8 00000000 E		call WriteChar
+ 000010D5  EB 00			jmp  printHalfResult
+				
+				
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;-------------------Print result of half correct symbols-------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+				
+ 000010D7			printHalfResult:
+				
+ 000010D7  80 3D 0000000D R		cmp halfFound, 0
+	   00
+ 000010DE  74 24			jz printHalf0
+ 000010E0  80 3D 0000000D R		cmp halfFound, 1
+	   01
+ 000010E7  74 31			jz printHalf1
+ 000010E9  80 3D 0000000D R		cmp halfFound, 2
+	   02
+ 000010F0  74 3E			jz printHalf2
+ 000010F2  80 3D 0000000D R		cmp halfFound, 3
+	   03
+ 000010F9  74 4B			jz printHalf3
+ 000010FB  80 3D 0000000D R		cmp halfFound, 4
+	   04
+ 00001102  74 58			jz printHalf4
+				
+ 00001104			printHalf0:
+ 00001104  B0 30			mov al, 030h
+ 00001106  B2 3F			mov dl, resultHALFx
+ 00001108  8A 35 00000004 R		mov dh, cursorY
+				
+ 0000110E  E8 00000000 E		call Gotoxy
+ 00001113  E8 00000000 E		call WriteChar
+ 00001118  EB 58			jmp resetVariables
+				
+ 0000111A			printHalf1:
+ 0000111A  B0 31			mov al, 031h
+ 0000111C  B2 3F			mov dl, resultHALFx
+ 0000111E  8A 35 00000004 R		mov dh, cursorY
+				
+ 00001124  E8 00000000 E		call Gotoxy
+ 00001129  E8 00000000 E		call WriteChar
+ 0000112E  EB 42			jmp resetVariables
+				
+ 00001130			printHalf2:
+ 00001130  B0 32			mov al, 032h
+ 00001132  B2 3F			mov dl, resultHALFx
+ 00001134  8A 35 00000004 R		mov dh, cursorY
+				
+ 0000113A  E8 00000000 E		call Gotoxy
+ 0000113F  E8 00000000 E		call WriteChar
+ 00001144  EB 2C			jmp resetVariables
+				
+ 00001146			printHalf3:
+ 00001146  B0 33			mov al, 033h
+ 00001148  B2 3F			mov dl, resultHALFx
+ 0000114A  8A 35 00000004 R		mov dh, cursorY
+				
+ 00001150  E8 00000000 E		call Gotoxy
+ 00001155  E8 00000000 E		call WriteChar
+ 0000115A  EB 16			jmp resetVariables
+				
+ 0000115C			printHalf4:
+ 0000115C  B0 34			mov al, 034h
+ 0000115E  B2 3F			mov dl, resultHALFx
+ 00001160  8A 35 00000004 R		mov dh, cursorY
+				
+ 00001166  E8 00000000 E		call Gotoxy
+ 0000116B  E8 00000000 E		call WriteChar
+ 00001170  EB 00			jmp  resetVariables
+				
+				
+				;--------------------------------------------------------------------------------------
+				;-------------------End of i-th combination--------------------------------------------
+				;--------------------------------------------------------------------------------------
+				
+ 00001172			resetVariables:
+ 00001172  C6 05 00000014 R		mov wNUMs, 0		; skocko symbol cleaning variables
+	   00
+ 00001179  C6 05 0000000E R		mov uNUMs, 0
+	   00
+ 00001180  C6 05 0000001A R		mov fNUMs, 0
+	   00
+ 00001187  C6 05 00000015 R		mov wNUMz, 0		; zvezda symbol cleaning variables
+	   00
+ 0000118E  C6 05 0000000F R		mov uNUMz, 0
+	   00
+ 00001195  C6 05 0000001B R		mov fNUMz, 0
+	   00
+ 0000119C  C6 05 00000016 R		mov wNUMp, 0		; pik symbol cleaning variables
+	   00
+ 000011A3  C6 05 00000010 R		mov uNUMp, 0
+	   00
+ 000011AA  C6 05 0000001C R		mov fNUMp, 0
+	   00
+ 000011B1  C6 05 00000017 R		mov wNUMt, 0		; tref symbol cleaning variables
+	   00
+ 000011B8  C6 05 00000011 R		mov uNUMt, 0
+	   00
+ 000011BF  C6 05 0000001D R		mov fNUMt, 0
+	   00
+ 000011C6  C6 05 00000018 R		mov wNUMh, 0		; herc symbol cleaning variables
+	   00
+ 000011CD  C6 05 00000012 R		mov uNUMh, 0
+	   00
+ 000011D4  C6 05 0000001E R		mov fNUMh, 0
+	   00
+ 000011DB  C6 05 00000019 R		mov wNUMk, 0		; karo symbol cleaning variables
+	   00
+ 000011E2  C6 05 00000013 R		mov uNUMk, 0
+	   00
+ 000011E9  C6 05 0000001F R		mov fNUMk, 0
+	   00
+				
+ 000011F0  C6 05 000001AD R		mov userComb[0], 0
+	   00
+ 000011F7  C6 05 000001AE R		mov userComb[1], 0
+	   00
+ 000011FE  C6 05 000001AF R		mov userComb[2], 0
+	   00
+ 00001205  C6 05 000001B0 R		mov userComb[3], 0
+	   00
+				
+ 0000120C  A0 00000007 R		mov al, cursorXpos1
+ 00001211  A2 00000003 R		mov cursorX, al
+ 00001216  A0 00000002 R		mov al, incrementY
+ 0000121B  00 05 00000004 R		add cursorY, al
+ 00001221  80 3D 00000004 R		cmp cursorY, 30
+	   1E
+ 00001228  74 23			jz  printENDmessage		
+ 0000122A  80 3D 0000000C R		cmp fullFound, 4
+	   04
+ 00001231  74 1A			jz printENDmessage
+				
+ 00001233  C6 05 0000000C R		mov fullFound, 0
+	   00
+ 0000123A  C6 05 0000000D R		mov halfFound, 0
+	   00
+ 00001241  C6 05 0000000B R		mov totallyFound, 0
+	   00
+				
+ 00001248  E9 FFFFF1C5			jmp newCombination
+				
+				
+				
+				
+				
+				;--------------------------------------------------------------------------------------
+				;-------------------PRINT MESSAGE OF WIN/TRYAGAIN--------------------------------------
+				;--------------------------------------------------------------------------------------
+				
+				
+				
+ 0000124D			printENDmessage:	
+ 0000124D  B2 0F			mov dl, titleENDx
+ 0000124F  B6 1E			mov dh, titleENDy
+ 00001251  E8 00000000 E		call Gotoxy
+ 00001256  80 3D 0000000C R		cmp fullFound, 4
+	   04
+ 0000125D  74 21			jz	printWIN
+				
+ 0000125F			printTRYAGAIN:
+ 0000125F  BA 00000102 R		mov edx, offset titleTRYAGAIN
+ 00001264  E8 00000000 E		call writestring
+ 00001269  C6 05 0000000C R		mov fullFound, 0
+	   00
+ 00001270  C6 05 0000000D R		mov halfFound, 0
+	   00
+ 00001277  C6 05 0000000B R		mov totallyFound, 0
+	   00
+ 0000127E  EB 21			jmp printCorrectComb
+				
+ 00001280			printWIN:
+ 00001280  BA 00000111 R		mov edx, offset titleWIN
+ 00001285  E8 00000000 E		call writestring
+ 0000128A  C6 05 0000000C R		mov fullFound, 0
+	   00
+ 00001291  C6 05 0000000D R		mov halfFound, 0
+	   00
+ 00001298  C6 05 0000000B R		mov totallyFound, 0
+	   00
+ 0000129F  EB 00			jmp printCorrectComb
+				
+ 000012A1			printCorrectComb:
+ 000012A1  B2 01			mov dl, StartPosX
+ 000012A3  B6 1E			mov dh, titleENDy
+ 000012A5  80 C6 02			add dh, 2
+ 000012A8  E8 00000000 E		call Gotoxy
+ 000012AD  BA 0000011E R		mov edx, offset titleWinningComb
+ 000012B2  E8 00000000 E		call writestring
+ 000012B7  B9 00000000			mov ecx, 0
+				
+ 000012BC  B2 01			mov dl, StartPosX
+ 000012BE  80 C2 14			add dl, 20
+ 000012C1  88 15 00000003 R		mov cursorX, dl
+ 000012C7  B6 1E			mov dh, titleENDy
+ 000012C9  80 C6 02			add dh, 2
+ 000012CC  00 0D 00000003 R		add cursorX, cl
+ 000012D2  8A 15 00000003 R		mov dl, cursorX
+ 000012D8  E8 00000000 E		call Gotoxy
+ 000012DD			loopWinCombPrint:
+ 000012DD  83 F9 04			cmp ecx, 4
+ 000012E0  0F 84 000000A4		jz waitAnyEndingButton
+ 000012E6  B6 1E			mov dh, titleENDy
+ 000012E8  80 C6 02			add dh, 2
+ 000012EB  80 05 00000003 R		add cursorX, 10
+	   0A
+ 000012F2  8A 15 00000003 R		mov dl, cursorX
+ 000012F8  E8 00000000 E		call Gotoxy
+ 000012FD  80 B9 0000019B R		cmp winningComb[ecx], 1
+	   01
+ 00001304  74 2D			jz printWinSkocko
+ 00001306  80 B9 0000019B R		cmp winningComb[ecx], 2
+	   02
+ 0000130D  74 31			jz printWinZvezda
+ 0000130F  80 B9 0000019B R		cmp winningComb[ecx], 3
+	   03
+ 00001316  74 35			jz printWinPik
+ 00001318  80 B9 0000019B R		cmp winningComb[ecx], 4
+	   04
+ 0000131F  74 39			jz printWinTref
+ 00001321  80 B9 0000019B R		cmp winningComb[ecx], 5
+	   05
+ 00001328  74 40			jz printWinHerc
+ 0000132A  80 B9 0000019B R		cmp winningComb[ecx], 6
+	   06
+ 00001331  74 47			jz printWinKaro
+					
+ 00001333			printWinSkocko:
+ 00001333  41				inc ecx
+ 00001334  BA 000001B2 R		mov	edx, offset SymbolSkocko
+ 00001339  E8 00000000 E		call writestring
+ 0000133E  EB 9D			jmp loopWinCombPrint
+				
+ 00001340			printWinZvezda:
+ 00001340  41				inc ecx
+ 00001341  BA 000001B9 R		mov	edx, offset SymbolZvezda
+ 00001346  E8 00000000 E		call writestring
+ 0000134B  EB 90			jmp loopWinCombPrint
+				
+ 0000134D			printWinPik:
+ 0000134D  41				inc ecx
+ 0000134E  BA 000001C0 R		mov	edx, offset SymbolPik
+ 00001353  E8 00000000 E		call writestring
+ 00001358  EB 83			jmp loopWinCombPrint
+				
+ 0000135A			printWinTref:
+ 0000135A  41				inc ecx
+ 0000135B  BA 000001C4 R		mov	edx, offset SymbolTref
+ 00001360  E8 00000000 E		call writestring
+ 00001365  E9 FFFFFF73			jmp loopWinCombPrint
+				
+ 0000136A			printWinHerc:
+ 0000136A  41				inc ecx
+ 0000136B  BA 000001C9 R		mov	edx, offset SymbolHerc
+ 00001370  E8 00000000 E		call writestring
+ 00001375  E9 FFFFFF63			jmp loopWinCombPrint
+				
+ 0000137A			printWinKaro:
+ 0000137A  41				inc ecx
+ 0000137B  BA 000001CE R		mov	edx, offset SymbolKaro
+ 00001380  E8 00000000 E		call writestring
+ 00001385  E9 FFFFFF53			jmp loopWinCombPrint
+				
+				
+ 0000138A			waitAnyEndingButton:
+ 0000138A  B2 01			mov dl, StartPosX
+ 0000138C  B6 1E			mov dh, titleENDy
+ 0000138E  80 C6 04			add dh, 4
+ 00001391  E8 00000000 E		call Gotoxy
+ 00001396  BA 0000013C R		mov	edx, offset titlePressButtonNewGame
+ 0000139B  E8 00000000 E		call writestring
+ 000013A0  E8 00000000 E		call readchar				; read new game sign
+ 000013A5  EB 00			jmp cleanTable
+				
+					
+					
+				
+					
+				;--------------------------------------------------------------------------------------
+				;--------------------Initialization for new game---------------------------------------
+				;--------------------------------------------------------------------------------------
+				
+					
+					
+					
+ 000013A7			cleanTable:	
+ 000013A7  A0 00000007 R		mov al, cursorXpos1
+ 000013AC  A2 00000003 R		mov cursorX, al
+ 000013B1  B0 06			mov al, result1FULLy
+ 000013B3  A2 00000004 R		mov cursorY, al
+ 000013B8			cleanLoop:
+ 000013B8  8A 15 00000003 R		mov dl, cursorX
+ 000013BE  8A 35 00000004 R		mov dh, cursorY
+ 000013C4  E8 00000000 E		call Gotoxy
+ 000013C9  BA 000001D3 R		mov edx, offset symbolEmpty
+ 000013CE  E8 00000000 E		call writestring
+				
+ 000013D3  A0 00000003 R		mov al, cursorX
+ 000013D8  02 05 00000001 R		add al, incrementX
+ 000013DE  A2 00000003 R		mov cursorX, al
+ 000013E3  8A 15 00000003 R		mov dl, cursorX
+ 000013E9  8A 35 00000004 R		mov dh, cursorY
+ 000013EF  E8 00000000 E		call Gotoxy
+ 000013F4  BA 000001D3 R		mov edx, offset symbolEmpty
+ 000013F9  E8 00000000 E		call writestring
+				
+ 000013FE  A0 00000003 R		mov al, cursorX
+ 00001403  02 05 00000001 R		add al, incrementX
+ 00001409  A2 00000003 R		mov cursorX, al
+ 0000140E  8A 15 00000003 R		mov dl, cursorX
+ 00001414  8A 35 00000004 R		mov dh, cursorY
+ 0000141A  E8 00000000 E		call Gotoxy
+ 0000141F  BA 000001D3 R		mov edx, offset symbolEmpty
+ 00001424  E8 00000000 E		call writestring
+				
+ 00001429  A0 00000003 R		mov al, cursorX
+ 0000142E  02 05 00000001 R		add al, incrementX
+ 00001434  A2 00000003 R		mov cursorX, al
+ 00001439  8A 15 00000003 R		mov dl, cursorX
+ 0000143F  8A 35 00000004 R		mov dh, cursorY
+ 00001445  E8 00000000 E		call Gotoxy
+ 0000144A  BA 000001D3 R		mov edx, offset symbolEmpty
+ 0000144F  E8 00000000 E		call writestring
+				
+ 00001454  B2 31			mov dl, resultFULLx
+ 00001456  8A 35 00000004 R		mov dh, cursorY
+ 0000145C  E8 00000000 E		call Gotoxy
+ 00001461  BA 000001D3 R		mov edx, offset symbolEmpty
+ 00001466  E8 00000000 E		call writestring
+				
+				
+ 0000146B  B2 3F			mov dl, resultHALFx
+ 0000146D  8A 35 00000004 R		mov dh, cursorY
+ 00001473  E8 00000000 E		call Gotoxy
+ 00001478  BA 000001D3 R		mov edx, offset symbolEmpty
+ 0000147D  E8 00000000 E		call writestring
+				
+ 00001482  A0 00000007 R		mov al, cursorXpos1
+ 00001487  A2 00000003 R		mov cursorX, al
+					
+ 0000148C  A0 00000002 R		mov al, incrementY
+ 00001491  00 05 00000004 R		add cursorY, al
+				
+ 00001497  80 3D 00000004 R		cmp cursorY, 30
+	   1E
+ 0000149E  0F 85 FFFFFF14		jnz cleanLoop
+					
+					;clean end title
+ 000014A4  B2 0F			mov dl, titleENDx
+ 000014A6  B6 1E			mov dh, titleENDy
+ 000014A8  E8 00000000 E		call Gotoxy
+ 000014AD  BA 00000164 R		mov edx, offset cleanEndTitle
+ 000014B2  E8 00000000 E		call writestring
+				
+					;clean winning comb
+ 000014B7  B2 01			mov dl, startPosX
+ 000014B9  B6 1E			mov dh, titleENDy
+ 000014BB  80 C6 02			add dh, 2
+ 000014BE  E8 00000000 E		call Gotoxy
+ 000014C3  BA 00000164 R		mov edx, offset cleanEndTitle
+ 000014C8  E8 00000000 E		call writestring
+ 000014CD  E8 00000000 E		call writestring
+					
+					;clean winning comb
+ 000014D2  B2 01			mov dl, startPosX
+ 000014D4  B6 1E			mov dh, titleENDy
+ 000014D6  80 C6 04			add dh, 4
+ 000014D9  E8 00000000 E		call Gotoxy
+ 000014DE  BA 00000164 R		mov edx, offset cleanEndTitle
+ 000014E3  E8 00000000 E		call writestring
+ 000014E8  E8 00000000 E		call writestring
+				
+ 000014ED  A0 00000007 R		mov al, cursorXpos1
+ 000014F2  A2 00000003 R		mov cursorX, al 
+ 000014F7  B0 06			mov al, startPosY
+ 000014F9  A2 00000004 R		mov cursorY, al 
+ 000014FE  C6 05 0000019F R		mov winCombGeneratedCNT, 0
+	   00
+ 00001505  E9 FFFFEF08			jmp newCombination
+				
+				; ---------------------------------------------------- -
+				
+				;--------------------------------------------------------------------------------------
+				;-----------Program end (but should never came under this line)------------------------
+				;--------------------------------------------------------------------------------------
+ 0000150A			stop :
+					exit
+ 0000150A  6A 00	   *	    push   +000000000h
+ 0000150C  E8 00000000 E   *	    call   ExitProcess
+ 00001511			main endp
+				end main
+				
+				
+				
+				
+				
+				
+				
+
+Microsoft (R) Macro Assembler Version 14.29.30141.0	    06/28/22 03:05:48
+Slagalica.asm						     Symbols 2 - 1
+
+
+
+
+Structures and Unions:
+
+                N a m e                  Size
+                                         Offset      Type
+
+CONSOLE_CURSOR_INFO  . . . . . .	 00000008
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+  bVisible . . . . . . . . . . .	 00000004	 DWord
+CONSOLE_SCREEN_BUFFER_INFO . . .	 00000016
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+  dwCursorPosition . . . . . . .	 00000004	 DWord
+  wAttributes  . . . . . . . . .	 00000008	 Word
+  srWindow . . . . . . . . . . .	 0000000A	 QWord
+  dwMaximumWindowSize  . . . . .	 00000012	 DWord
+COORD  . . . . . . . . . . . . .	 00000004
+  X  . . . . . . . . . . . . . .	 00000000	 Word
+  Y  . . . . . . . . . . . . . .	 00000002	 Word
+FILETIME . . . . . . . . . . . .	 00000008
+  loDateTime . . . . . . . . . .	 00000000	 DWord
+  hiDateTime . . . . . . . . . .	 00000004	 DWord
+FOCUS_EVENT_RECORD . . . . . . .	 00000004
+  bSetFocus  . . . . . . . . . .	 00000000	 DWord
+FPU_ENVIRON  . . . . . . . . . .	 0000001C
+  controlWord  . . . . . . . . .	 00000000	 Word
+  statusWord . . . . . . . . . .	 00000004	 Word
+  tagWord  . . . . . . . . . . .	 00000008	 Word
+  instrPointerOffset . . . . . .	 0000000C	 DWord
+  instrPointerSelector . . . . .	 00000010	 DWord
+  operandPointerOffset . . . . .	 00000014	 DWord
+  operandPointerSelector . . . .	 00000018	 Word
+INPUT_RECORD . . . . . . . . . .	 00000014
+  EventType  . . . . . . . . . .	 00000000	 Word
+  Event  . . . . . . . . . . . .	 00000004	 XmmWord
+  bKeyDown . . . . . . . . . . .	 00000000	 DWord
+  wRepeatCount . . . . . . . . .	 00000004	 Word
+  wVirtualKeyCode  . . . . . . .	 00000006	 Word
+  wVirtualScanCode . . . . . . .	 00000008	 Word
+  uChar  . . . . . . . . . . . .	 0000000A	 Word
+  UnicodeChar  . . . . . . . . .	 00000000	 Word
+  AsciiChar  . . . . . . . . . .	 00000000	 Byte
+  dwControlKeyState  . . . . . .	 0000000C	 DWord
+  dwMousePosition  . . . . . . .	 00000000	 DWord
+  dwButtonState  . . . . . . . .	 00000004	 DWord
+  dwMouseControlKeyState . . . .	 00000008	 DWord
+  dwEventFlags . . . . . . . . .	 0000000C	 DWord
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+  dwCommandId  . . . . . . . . .	 00000000	 DWord
+  bSetFocus  . . . . . . . . . .	 00000000	 DWord
+KEY_EVENT_RECORD . . . . . . . .	 00000010
+  bKeyDown . . . . . . . . . . .	 00000000	 DWord
+  wRepeatCount . . . . . . . . .	 00000004	 Word
+  wVirtualKeyCode  . . . . . . .	 00000006	 Word
+  wVirtualScanCode . . . . . . .	 00000008	 Word
+  uChar  . . . . . . . . . . . .	 0000000A	 Word
+  UnicodeChar  . . . . . . . . .	 00000000	 Word
+  AsciiChar  . . . . . . . . . .	 00000000	 Byte
+  dwControlKeyState  . . . . . .	 0000000C	 DWord
+MENU_EVENT_RECORD  . . . . . . .	 00000004
+  dwCommandId  . . . . . . . . .	 00000000	 DWord
+MOUSE_EVENT_RECORD . . . . . . .	 00000010
+  dwMousePosition  . . . . . . .	 00000000	 DWord
+  dwButtonState  . . . . . . . .	 00000004	 DWord
+  dwMouseControlKeyState . . . .	 00000008	 DWord
+  dwEventFlags . . . . . . . . .	 0000000C	 DWord
+SMALL_RECT . . . . . . . . . . .	 00000008
+  Left . . . . . . . . . . . . .	 00000000	 Word
+  Top  . . . . . . . . . . . . .	 00000002	 Word
+  Right  . . . . . . . . . . . .	 00000004	 Word
+  Bottom . . . . . . . . . . . .	 00000006	 Word
+SYSTEMTIME . . . . . . . . . . .	 00000010
+  wYear  . . . . . . . . . . . .	 00000000	 Word
+  wMonth . . . . . . . . . . . .	 00000002	 Word
+  wDayOfWeek . . . . . . . . . .	 00000004	 Word
+  wDay . . . . . . . . . . . . .	 00000006	 Word
+  wHour  . . . . . . . . . . . .	 00000008	 Word
+  wMinute  . . . . . . . . . . .	 0000000A	 Word
+  wSecond  . . . . . . . . . . .	 0000000C	 Word
+  wMilliseconds  . . . . . . . .	 0000000E	 Word
+WINDOW_BUFFER_SIZE_RECORD  . . .	 00000004
+  dwSize . . . . . . . . . . . .	 00000000	 DWord
+
+
+Segments and Groups:
+
+                N a m e                 Size     Length   Align   Combine Class
+
+FLAT . . . . . . . . . . . . . .	GROUP
+STACK  . . . . . . . . . . . . .	32 Bit	 00001000 Para	  Stack	  'STACK'	 
+_DATA  . . . . . . . . . . . . .	32 Bit	 000001E7 Para	  Public  'DATA'	
+_TEXT  . . . . . . . . . . . . .	32 Bit	 00001511 Para	  Public  'CODE'	
+
+
+Procedures, parameters, and locals:
+
+                N a m e                 Type     Value    Attr
+
+CloseFile  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CloseHandle  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Clrscr . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CreateFileA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+CreateOutputFile . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Crlf . . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Delay  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+DumpMem  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+DumpRegs . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ExitProcess  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FileTimeToDosDateTime  . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FileTimeToSystemTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FlushConsoleInputBuffer  . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+FormatMessageA . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetCommandLineA  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetCommandTail . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleCP . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleCursorInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleMode . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetConsoleScreenBufferInfo . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetDateTime  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetFileTime  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetKeyState  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetLastError . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetLocalTime . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetMaxXY . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetMseconds  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetNumberOfConsoleInputEvents  .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetProcessHeap . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetStdHandle . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetSystemTime  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetTextColor . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+GetTickCount . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Gotoxy . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapAlloc  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapCreate . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapDestroy  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapFree . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+HeapSize . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+IsDigit  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+LocalFree  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MessageBoxA  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MsgBoxAsk  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+MsgBox . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+OpenInputFile  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ParseDecimal32 . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ParseInteger32 . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+PeekConsoleInputA  . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Random32 . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+RandomRange  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Randomize  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadChar . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadConsoleA . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadConsoleInputA  . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadDec  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadFile . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadFloat  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadFromFile . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadHex  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadInt  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadKeyFlush . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadKey  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ReadString . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleCursorInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleCursorPosition . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleMode . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleScreenBufferSize . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleTextAttribute  . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleTitleA . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetConsoleWindowInfo . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetFilePointer . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetLocalTime . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SetTextColor . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+ShowFPUStack . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Sleep  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+StrLength  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_compare  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_copy . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_length . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_trim . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+Str_ucase  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+SystemTimeToFileTime . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WaitMsg  . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteBinB  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteBin . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteChar  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteConsoleA  . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteConsoleOutputAttribute  . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteConsoleOutputCharacterA . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteDec . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteFile  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteFloat . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteHexB  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteHex . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteInt . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteStackFrameName  . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteStackFrame  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteString  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteToFile  . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+WriteWindowsMsg  . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External STDCALL
+main . . . . . . . . . . . . . .	P Near	 00000000 _TEXT	Length= 00001511 Public STDCALL
+  DrawLineV1 . . . . . . . . . .	L Near	 00000050 _TEXT	
+  DrawLineV2 . . . . . . . . . .	L Near	 00000069 _TEXT	
+  DrawLineV3 . . . . . . . . . .	L Near	 00000082 _TEXT	
+  DrawLineV4 . . . . . . . . . .	L Near	 0000009B _TEXT	
+  DrawLineV5 . . . . . . . . . .	L Near	 000000B4 _TEXT	
+  DrawLineH1 . . . . . . . . . .	L Near	 000000CD _TEXT	
+  DrawLineH2 . . . . . . . . . .	L Near	 000000E6 _TEXT	
+  DrawLineH3 . . . . . . . . . .	L Near	 000000FF _TEXT	
+  DrawLineH4 . . . . . . . . . .	L Near	 00000118 _TEXT	
+  DrawLineH5 . . . . . . . . . .	L Near	 00000131 _TEXT	
+  DrawLineH6 . . . . . . . . . .	L Near	 0000014A _TEXT	
+  DrawLineH7 . . . . . . . . . .	L Near	 00000163 _TEXT	
+  genWinComb . . . . . . . . . .	L Near	 000003BB _TEXT	
+  winCombGenOverflow . . . . . .	L Near	 000003E8 _TEXT	
+  winCombGenUnderflow  . . . . .	L Near	 000003FD _TEXT	
+  newCombination . . . . . . . .	L Near	 00000412 _TEXT	
+  readNextButton . . . . . . . .	L Near	 0000043E _TEXT	
+  skipWinCombGenerating  . . . .	L Near	 0000044B _TEXT	
+  buttonRightEvent . . . . . . .	L Near	 000004D5 _TEXT	
+  coloumnOverflow  . . . . . . .	L Near	 0000050D _TEXT	
+  moveCursorRight  . . . . . . .	L Near	 00000517 _TEXT	
+  buttonLeftEvent  . . . . . . .	L Near	 00000548 _TEXT	
+  coloumnUnderflow . . . . . . .	L Near	 00000580 _TEXT	
+  moveCursorLeft . . . . . . . .	L Near	 0000058A _TEXT	
+  buttonUpEvent  . . . . . . . .	L Near	 000005BB _TEXT	
+  decSymbol1 . . . . . . . . . .	L Near	 000005E0 _TEXT	
+  decSymbol2 . . . . . . . . . .	L Near	 000005F4 _TEXT	
+  decSymbol3 . . . . . . . . . .	L Near	 0000060C _TEXT	
+  decSymbol4 . . . . . . . . . .	L Near	 00000624 _TEXT	
+  underflowSymbol1 . . . . . . .	L Near	 0000063C _TEXT	
+  underflowSymbol2 . . . . . . .	L Near	 0000068F _TEXT	
+  underflowSymbol3 . . . . . . .	L Near	 000006E2 _TEXT	
+  underflowSymbol4 . . . . . . .	L Near	 00000735 _TEXT	
+  buttonDownEvent  . . . . . . .	L Near	 00000788 _TEXT	
+  incSymbol1 . . . . . . . . . .	L Near	 000007AD _TEXT	
+  incSymbol2 . . . . . . . . . .	L Near	 000007C1 _TEXT	
+  incSymbol3 . . . . . . . . . .	L Near	 000007D9 _TEXT	
+  incSymbol4 . . . . . . . . . .	L Near	 000007F1 _TEXT	
+  rstSymbol1 . . . . . . . . . .	L Near	 00000809 _TEXT	
+  rstSymbol2 . . . . . . . . . .	L Near	 0000085C _TEXT	
+  rstSymbol3 . . . . . . . . . .	L Near	 000008AF _TEXT	
+  rstSymbol4 . . . . . . . . . .	L Near	 00000902 _TEXT	
+  printSymbol1 . . . . . . . . .	L Near	 00000955 _TEXT	
+  printSymbol2 . . . . . . . . .	L Near	 000009DC _TEXT	
+  printSymbol3 . . . . . . . . .	L Near	 00000A37 _TEXT	
+  printSymbol4 . . . . . . . . .	L Near	 00000A92 _TEXT	
+  printEmpty . . . . . . . . . .	L Near	 00000AE9 _TEXT	
+  printSkocko  . . . . . . . . .	L Near	 00000B35 _TEXT	
+  printZvezda  . . . . . . . . .	L Near	 00000B9C _TEXT	
+  printPik . . . . . . . . . . .	L Near	 00000C03 _TEXT	
+  printTref  . . . . . . . . . .	L Near	 00000C6A _TEXT	
+  printHerc  . . . . . . . . . .	L Near	 00000CD1 _TEXT	
+  printKaro  . . . . . . . . . .	L Near	 00000D38 _TEXT	
+  buttonEnterEvent . . . . . . .	L Near	 00000D9F _TEXT	
+  countFullFound . . . . . . . .	L Near	 00000DE0 _TEXT	
+  checkSecondSymbol  . . . . . .	L Near	 00000DF3 _TEXT	
+  checkThirdSymbol . . . . . . .	L Near	 00000E06 _TEXT	
+  checkFourthSymbol  . . . . . .	L Near	 00000E19 _TEXT	
+  countWS  . . . . . . . . . . .	L Near	 00000E2C _TEXT	
+  CWloop . . . . . . . . . . . .	L Near	 00000E31 _TEXT	
+  CWs  . . . . . . . . . . . . .	L Near	 00000E6C _TEXT	
+  CWz  . . . . . . . . . . . . .	L Near	 00000E75 _TEXT	
+  CWp  . . . . . . . . . . . . .	L Near	 00000E7E _TEXT	
+  CWt  . . . . . . . . . . . . .	L Near	 00000E87 _TEXT	
+  CWh  . . . . . . . . . . . . .	L Near	 00000E90 _TEXT	
+  CWk  . . . . . . . . . . . . .	L Near	 00000E99 _TEXT	
+  countUS  . . . . . . . . . . .	L Near	 00000EA2 _TEXT	
+  CUloop . . . . . . . . . . . .	L Near	 00000EA7 _TEXT	
+  CUs  . . . . . . . . . . . . .	L Near	 00000EE2 _TEXT	
+  CUz  . . . . . . . . . . . . .	L Near	 00000EEB _TEXT	
+  CUp  . . . . . . . . . . . . .	L Near	 00000EF4 _TEXT	
+  CUt  . . . . . . . . . . . . .	L Near	 00000EFD _TEXT	
+  CUh  . . . . . . . . . . . . .	L Near	 00000F06 _TEXT	
+  CUk  . . . . . . . . . . . . .	L Near	 00000F0F _TEXT	
+  calculateResult  . . . . . . .	L Near	 00000F18 _TEXT	
+  fNUMsCNT . . . . . . . . . . .	L Near	 00000F1A _TEXT	
+  fNUMsNeg . . . . . . . . . . .	L Near	 00000F33 _TEXT	
+  fNUMzCNT . . . . . . . . . . .	L Near	 00000F3D _TEXT	
+  fNUMzNeg . . . . . . . . . . .	L Near	 00000F56 _TEXT	
+  fNUMpCNT . . . . . . . . . . .	L Near	 00000F60 _TEXT	
+  fNUMpNeg . . . . . . . . . . .	L Near	 00000F79 _TEXT	
+  fNUMtCNT . . . . . . . . . . .	L Near	 00000F83 _TEXT	
+  fNUMtNeg . . . . . . . . . . .	L Near	 00000F9C _TEXT	
+  fNUMhCNT . . . . . . . . . . .	L Near	 00000FA6 _TEXT	
+  fNUMhNeg . . . . . . . . . . .	L Near	 00000FBF _TEXT	
+  fNUMkCNT . . . . . . . . . . .	L Near	 00000FC9 _TEXT	
+  fNUMkNeg . . . . . . . . . . .	L Near	 00000FE2 _TEXT	
+  calcHALFfound  . . . . . . . .	L Near	 00000FEC _TEXT	
+  printFullResult  . . . . . . .	L Near	 0000103C _TEXT	
+  printFull0 . . . . . . . . . .	L Near	 00001069 _TEXT	
+  printFull1 . . . . . . . . . .	L Near	 0000107F _TEXT	
+  printFull2 . . . . . . . . . .	L Near	 00001095 _TEXT	
+  printFull3 . . . . . . . . . .	L Near	 000010AB _TEXT	
+  printFull4 . . . . . . . . . .	L Near	 000010C1 _TEXT	
+  printHalfResult  . . . . . . .	L Near	 000010D7 _TEXT	
+  printHalf0 . . . . . . . . . .	L Near	 00001104 _TEXT	
+  printHalf1 . . . . . . . . . .	L Near	 0000111A _TEXT	
+  printHalf2 . . . . . . . . . .	L Near	 00001130 _TEXT	
+  printHalf3 . . . . . . . . . .	L Near	 00001146 _TEXT	
+  printHalf4 . . . . . . . . . .	L Near	 0000115C _TEXT	
+  resetVariables . . . . . . . .	L Near	 00001172 _TEXT	
+  printENDmessage  . . . . . . .	L Near	 0000124D _TEXT	
+  printTRYAGAIN  . . . . . . . .	L Near	 0000125F _TEXT	
+  printWIN . . . . . . . . . . .	L Near	 00001280 _TEXT	
+  printCorrectComb . . . . . . .	L Near	 000012A1 _TEXT	
+  loopWinCombPrint . . . . . . .	L Near	 000012DD _TEXT	
+  printWinSkocko . . . . . . . .	L Near	 00001333 _TEXT	
+  printWinZvezda . . . . . . . .	L Near	 00001340 _TEXT	
+  printWinPik  . . . . . . . . .	L Near	 0000134D _TEXT	
+  printWinTref . . . . . . . . .	L Near	 0000135A _TEXT	
+  printWinHerc . . . . . . . . .	L Near	 0000136A _TEXT	
+  printWinKaro . . . . . . . . .	L Near	 0000137A _TEXT	
+  waitAnyEndingButton  . . . . .	L Near	 0000138A _TEXT	
+  cleanTable . . . . . . . . . .	L Near	 000013A7 _TEXT	
+  cleanLoop  . . . . . . . . . .	L Near	 000013B8 _TEXT	
+  stop . . . . . . . . . . . . .	L Near	 0000150A _TEXT	
+printf . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
+scanf  . . . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
+wsprintfA  . . . . . . . . . . .	P Near	 00000000 FLAT	Length= 00000000 External C
+
+
+Symbols:
+
+                N a m e                 Type     Value    Attr
+
+@CodeSize  . . . . . . . . . . .	Number	 00000000h   
+@DataSize  . . . . . . . . . . .	Number	 00000000h   
+@Interface . . . . . . . . . . .	Number	 00000003h   
+@Model . . . . . . . . . . . . .	Number	 00000007h   
+@code  . . . . . . . . . . . . .	Text   	 _TEXT
+@data  . . . . . . . . . . . . .	Text   	 FLAT
+@fardata?  . . . . . . . . . . .	Text   	 FLAT
+@fardata . . . . . . . . . . . .	Text   	 FLAT
+@stack . . . . . . . . . . . . .	Text   	 FLAT
+ALT_MASK . . . . . . . . . . . .	Number	 00000003h   
+CAPSLOCK_ON  . . . . . . . . . .	Number	 00000080h   
+CREATE_ALWAYS  . . . . . . . . .	Number	 00000002h   
+CREATE_NEW . . . . . . . . . . .	Number	 00000001h   
+CTRL_MASK  . . . . . . . . . . .	Number	 0000000Ch   
+CreateFile . . . . . . . . . . .	Text   	 CreateFileA
+DO_NOT_SHARE . . . . . . . . . .	Number	 00000000h   
+ENABLE_ECHO_INPUT  . . . . . . .	Number	 00000004h   
+ENABLE_LINE_INPUT  . . . . . . .	Number	 00000002h   
+ENABLE_MOUSE_INPUT . . . . . . .	Number	 00000010h   
+ENABLE_PROCESSED_INPUT . . . . .	Number	 00000001h   
+ENABLE_PROCESSED_OUTPUT  . . . .	Number	 00000001h   
+ENABLE_WINDOW_INPUT  . . . . . .	Number	 00000008h   
+ENABLE_WRAP_AT_EOL_OUTPUT  . . .	Number	 00000002h   
+ENHANCED_KEY . . . . . . . . . .	Number	 00000100h   
+FALSE  . . . . . . . . . . . . .	Number	 00000000h   
+FILE_APPEND_DATA . . . . . . . .	Number	 00000004h   
+FILE_ATTRIBUTE_ARCHIVE . . . . .	Number	 00000020h   
+FILE_ATTRIBUTE_COMPRESSED  . . .	Number	 00000800h   
+FILE_ATTRIBUTE_DEVICE  . . . . .	Number	 00000040h   
+FILE_ATTRIBUTE_DIRECTORY . . . .	Number	 00000010h   
+FILE_ATTRIBUTE_ENCRYPTED . . . .	Number	 00004000h   
+FILE_ATTRIBUTE_HIDDEN  . . . . .	Number	 00000002h   
+FILE_ATTRIBUTE_NORMAL  . . . . .	Number	 00000080h   
+FILE_ATTRIBUTE_NOT_CONTENT_INDEXED .	Number	 00002000h   
+FILE_ATTRIBUTE_OFFLINE . . . . .	Number	 00001000h   
+FILE_ATTRIBUTE_READONLY  . . . .	Number	 00000001h   
+FILE_ATTRIBUTE_REPARSE_POINT . .	Number	 00000400h   
+FILE_ATTRIBUTE_SPARSE_FILE . . .	Number	 00000200h   
+FILE_ATTRIBUTE_SYSTEM  . . . . .	Number	 00000004h   
+FILE_ATTRIBUTE_TEMPORARY . . . .	Number	 00000100h   
+FILE_BEGIN . . . . . . . . . . .	Number	 00000000h   
+FILE_CURRENT . . . . . . . . . .	Number	 00000001h   
+FILE_DELETE_CHILD  . . . . . . .	Number	 00000040h   
+FILE_END . . . . . . . . . . . .	Number	 00000002h   
+FILE_READ_DATA . . . . . . . . .	Number	 00000001h   
+FILE_SHARE_DELETE  . . . . . . .	Number	 00000004h   
+FILE_SHARE_READ  . . . . . . . .	Number	 00000001h   
+FILE_SHARE_WRITE . . . . . . . .	Number	 00000002h   
+FILE_WRITE_DATA  . . . . . . . .	Number	 00000002h   
+FOCUS_EVENT  . . . . . . . . . .	Number	 00000010h   
+FORMAT_MESSAGE_ALLOCATE_BUFFER .	Number	 00000100h   
+FORMAT_MESSAGE_FROM_SYSTEM . . .	Number	 00001000h   
+FormatMessage  . . . . . . . . .	Text   	 FormatMessageA
+GENERIC_ALL  . . . . . . . . . .	Number	 10000000h   
+GENERIC_EXECUTE  . . . . . . . .	Number	 20000000h   
+GENERIC_READ . . . . . . . . . .	Number	 -80000000h   
+GENERIC_WRITE  . . . . . . . . .	Number	 40000000h   
+GetCommandLine . . . . . . . . .	Text   	 GetCommandLineA
+HANDLE . . . . . . . . . . . . .	Text   	 DWORD
+HEAP_GENERATE_EXCEPTIONS . . . .	Number	 00000004h   
+HEAP_GROWABLE  . . . . . . . . .	Number	 00000002h   
+HEAP_NO_SERIALIZE  . . . . . . .	Number	 00000001h   
+HEAP_REALLOC_IN_PLACE_ONLY . . .	Number	 00000010h   
+HEAP_ZERO_MEMORY . . . . . . . .	Number	 00000008h   
+IDABORT  . . . . . . . . . . . .	Number	 00000003h   
+IDCANCEL . . . . . . . . . . . .	Number	 00000002h   
+IDCLOSE  . . . . . . . . . . . .	Number	 00000008h   
+IDCONTINUE . . . . . . . . . . .	Number	 0000000Bh   
+IDHELP . . . . . . . . . . . . .	Number	 00000009h   
+IDIGNORE . . . . . . . . . . . .	Number	 00000005h   
+IDNO . . . . . . . . . . . . . .	Number	 00000007h   
+IDOK . . . . . . . . . . . . . .	Number	 00000001h   
+IDRETRY  . . . . . . . . . . . .	Number	 00000004h   
+IDTIMEOUT  . . . . . . . . . . .	Number	 00007D00h   
+IDTRYAGAIN . . . . . . . . . . .	Number	 0000000Ah   
+IDYES  . . . . . . . . . . . . .	Number	 00000006h   
+INVALID_HANDLE_VALUE . . . . . .	Number	 -00000001h   
+KBDOWN_FLAG  . . . . . . . . . .	Number	 00000001h   
+KEY_EVENT  . . . . . . . . . . .	Number	 00000001h   
+KEY_MASKS  . . . . . . . . . . .	Number	 0000001Fh   
+LEFT_ALT_PRESSED . . . . . . . .	Number	 00000002h   
+LEFT_CTRL_PRESSED  . . . . . . .	Number	 00000008h   
+MB_ABORTRETRYIGNORE  . . . . . .	Number	 00000002h   
+MB_APPLMODAL . . . . . . . . . .	Number	 00000000h   
+MB_CANCELTRYCONTINUE . . . . . .	Number	 00000006h   
+MB_DEFBUTTON1  . . . . . . . . .	Number	 00000000h   
+MB_DEFBUTTON2  . . . . . . . . .	Number	 00000100h   
+MB_DEFBUTTON3  . . . . . . . . .	Number	 00000200h   
+MB_DEFBUTTON4  . . . . . . . . .	Number	 00000300h   
+MB_HELP  . . . . . . . . . . . .	Number	 00004000h   
+MB_ICONASTERISK  . . . . . . . .	Number	 00000040h   
+MB_ICONERROR . . . . . . . . . .	Number	 00000010h   
+MB_ICONEXCLAMATION . . . . . . .	Number	 00000030h   
+MB_ICONHAND  . . . . . . . . . .	Number	 00000010h   
+MB_ICONINFORMATION . . . . . . .	Number	 00000040h   
+MB_ICONQUESTION  . . . . . . . .	Number	 00000020h   
+MB_ICONSTOP  . . . . . . . . . .	Number	 00000010h   
+MB_ICONWARNING . . . . . . . . .	Number	 00000030h   
+MB_OKCANCEL  . . . . . . . . . .	Number	 00000001h   
+MB_OK  . . . . . . . . . . . . .	Number	 00000000h   
+MB_RETRYCANCEL . . . . . . . . .	Number	 00000005h   
+MB_SYSTEMMODAL . . . . . . . . .	Number	 00001000h   
+MB_TASKMODAL . . . . . . . . . .	Number	 00002000h   
+MB_USERICON  . . . . . . . . . .	Number	 00000080h   
+MB_YESNOCANCEL . . . . . . . . .	Number	 00000003h   
+MB_YESNO . . . . . . . . . . . .	Number	 00000004h   
+MENU_EVENT . . . . . . . . . . .	Number	 00000008h   
+MOUSE_EVENT  . . . . . . . . . .	Number	 00000002h   
+MessageBox . . . . . . . . . . .	Text   	 MessageBoxA
+NULL . . . . . . . . . . . . . .	Number	 00000000h   
+NUMLOCK_ON . . . . . . . . . . .	Number	 00000020h   
+OPEN_ALWAYS  . . . . . . . . . .	Number	 00000004h   
+OPEN_EXISTING  . . . . . . . . .	Number	 00000003h   
+PeekConsoleInput . . . . . . . .	Text   	 PeekConsoleInputA
+RIGHT_ALT_PRESSED  . . . . . . .	Number	 00000001h   
+RIGHT_CTRL_PRESSED . . . . . . .	Number	 00000004h   
+ReadConsoleInput . . . . . . . .	Text   	 ReadConsoleInputA
+ReadConsole  . . . . . . . . . .	Text   	 ReadConsoleA
+SCROLLLOCK_ON  . . . . . . . . .	Number	 00000040h   
+SHIFT_MASK . . . . . . . . . . .	Number	 00000010h   
+SHIFT_PRESSED  . . . . . . . . .	Number	 00000010h   
+STD_ERROR_HANDLE . . . . . . . .	Number	 -0000000Ch   
+STD_INPUT_HANDLE . . . . . . . .	Number	 -0000000Ah   
+STD_OUTPUT_HANDLE  . . . . . . .	Number	 -0000000Bh   
+SetConsoleTitle  . . . . . . . .	Text   	 SetConsoleTitleA
+TAB  . . . . . . . . . . . . . .	Number	 00000009h   
+TRUE . . . . . . . . . . . . . .	Number	 00000001h   
+TRUNCATE_EXISTING  . . . . . . .	Number	 00000005h   
+VK_11  . . . . . . . . . . . . .	Number	 000000BDh   
+VK_12  . . . . . . . . . . . . .	Number	 000000BBh   
+VK_ADD . . . . . . . . . . . . .	Number	 0000006Bh   
+VK_BACK  . . . . . . . . . . . .	Number	 00000008h   
+VK_CANCEL  . . . . . . . . . . .	Number	 00000003h   
+VK_CAPITAL . . . . . . . . . . .	Number	 00000014h   
+VK_CLEAR . . . . . . . . . . . .	Number	 0000000Ch   
+VK_CONTROL . . . . . . . . . . .	Number	 00000011h   
+VK_DECIMAL . . . . . . . . . . .	Number	 0000006Eh   
+VK_DELETE  . . . . . . . . . . .	Number	 0000002Eh   
+VK_DIVIDE  . . . . . . . . . . .	Number	 0000006Fh   
+VK_DOWN  . . . . . . . . . . . .	Number	 00000028h   
+VK_END . . . . . . . . . . . . .	Number	 00000023h   
+VK_ESCAPE  . . . . . . . . . . .	Number	 0000001Bh   
+VK_EXECUTE . . . . . . . . . . .	Number	 0000002Bh   
+VK_F10 . . . . . . . . . . . . .	Number	 00000079h   
+VK_F11 . . . . . . . . . . . . .	Number	 0000007Ah   
+VK_F12 . . . . . . . . . . . . .	Number	 0000007Bh   
+VK_F13 . . . . . . . . . . . . .	Number	 0000007Ch   
+VK_F14 . . . . . . . . . . . . .	Number	 0000007Dh   
+VK_F15 . . . . . . . . . . . . .	Number	 0000007Eh   
+VK_F16 . . . . . . . . . . . . .	Number	 0000007Fh   
+VK_F17 . . . . . . . . . . . . .	Number	 00000080h   
+VK_F18 . . . . . . . . . . . . .	Number	 00000081h   
+VK_F19 . . . . . . . . . . . . .	Number	 00000082h   
+VK_F1  . . . . . . . . . . . . .	Number	 00000070h   
+VK_F20 . . . . . . . . . . . . .	Number	 00000083h   
+VK_F21 . . . . . . . . . . . . .	Number	 00000084h   
+VK_F22 . . . . . . . . . . . . .	Number	 00000085h   
+VK_F23 . . . . . . . . . . . . .	Number	 00000086h   
+VK_F24 . . . . . . . . . . . . .	Number	 00000087h   
+VK_F2  . . . . . . . . . . . . .	Number	 00000071h   
+VK_F3  . . . . . . . . . . . . .	Number	 00000072h   
+VK_F4  . . . . . . . . . . . . .	Number	 00000073h   
+VK_F5  . . . . . . . . . . . . .	Number	 00000074h   
+VK_F6  . . . . . . . . . . . . .	Number	 00000075h   
+VK_F7  . . . . . . . . . . . . .	Number	 00000076h   
+VK_F8  . . . . . . . . . . . . .	Number	 00000077h   
+VK_F9  . . . . . . . . . . . . .	Number	 00000078h   
+VK_HELP  . . . . . . . . . . . .	Number	 0000002Fh   
+VK_HOME  . . . . . . . . . . . .	Number	 00000024h   
+VK_INSERT  . . . . . . . . . . .	Number	 0000002Dh   
+VK_LBUTTON . . . . . . . . . . .	Number	 00000001h   
+VK_LCONTROL  . . . . . . . . . .	Number	 000000A2h   
+VK_LEFT  . . . . . . . . . . . .	Number	 00000025h   
+VK_LMENU . . . . . . . . . . . .	Number	 000000A4h   
+VK_LSHIFT  . . . . . . . . . . .	Number	 000000A0h   
+VK_MENU  . . . . . . . . . . . .	Number	 00000012h   
+VK_MULTIPLY  . . . . . . . . . .	Number	 0000006Ah   
+VK_NEXT  . . . . . . . . . . . .	Number	 00000022h   
+VK_NUMLOCK . . . . . . . . . . .	Number	 00000090h   
+VK_NUMPAD0 . . . . . . . . . . .	Number	 00000060h   
+VK_NUMPAD1 . . . . . . . . . . .	Number	 00000061h   
+VK_NUMPAD2 . . . . . . . . . . .	Number	 00000062h   
+VK_NUMPAD3 . . . . . . . . . . .	Number	 00000063h   
+VK_NUMPAD4 . . . . . . . . . . .	Number	 00000064h   
+VK_NUMPAD5 . . . . . . . . . . .	Number	 00000065h   
+VK_NUMPAD6 . . . . . . . . . . .	Number	 00000066h   
+VK_NUMPAD7 . . . . . . . . . . .	Number	 00000067h   
+VK_NUMPAD8 . . . . . . . . . . .	Number	 00000068h   
+VK_NUMPAD9 . . . . . . . . . . .	Number	 00000069h   
+VK_PAUSE . . . . . . . . . . . .	Number	 00000013h   
+VK_PRINT . . . . . . . . . . . .	Number	 0000002Ah   
+VK_PRIOR . . . . . . . . . . . .	Number	 00000021h   
+VK_RBUTTON . . . . . . . . . . .	Number	 00000002h   
+VK_RCONTROL  . . . . . . . . . .	Number	 000000A3h   
+VK_RETURN  . . . . . . . . . . .	Number	 0000000Dh   
+VK_RIGHT . . . . . . . . . . . .	Number	 00000027h   
+VK_RMENU . . . . . . . . . . . .	Number	 000000A5h   
+VK_RSHIFT  . . . . . . . . . . .	Number	 000000A1h   
+VK_SCROLL  . . . . . . . . . . .	Number	 00000091h   
+VK_SEPARATER . . . . . . . . . .	Number	 0000006Ch   
+VK_SHIFT . . . . . . . . . . . .	Number	 00000010h   
+VK_SNAPSHOT  . . . . . . . . . .	Number	 0000002Ch   
+VK_SPACE . . . . . . . . . . . .	Number	 00000020h   
+VK_SUBTRACT  . . . . . . . . . .	Number	 0000006Dh   
+VK_TAB . . . . . . . . . . . . .	Number	 00000009h   
+VK_UP  . . . . . . . . . . . . .	Number	 00000026h   
+WINDOW_BUFFER_SIZE_EVENT . . . .	Number	 00000004h   
+WriteConsoleOutputCharacter  . .	Text   	 WriteConsoleOutputCharacterA
+WriteConsole . . . . . . . . . .	Text   	 WriteConsoleA
+black  . . . . . . . . . . . . .	Number	 00000000h   
+blue . . . . . . . . . . . . . .	Number	 00000001h   
+brown  . . . . . . . . . . . . .	Number	 00000006h   
+buttonDown . . . . . . . . . . .	Byte	 000001A6 _DATA	
+buttonEnter  . . . . . . . . . .	Byte	 000001AA _DATA	
+buttonLeft . . . . . . . . . . .	Byte	 000001A4 _DATA	
+buttonRight  . . . . . . . . . .	Byte	 000001A8 _DATA	
+buttonUp . . . . . . . . . . . .	Byte	 000001A2 _DATA	
+charEmpty  . . . . . . . . . . .	Byte	 000001A0 _DATA	
+cleanEndTitle  . . . . . . . . .	Byte	 00000164 _DATA	
+currentColoumn . . . . . . . . .	Byte	 000001AC _DATA	
+currentSymbol  . . . . . . . . .	Byte	 000001B1 _DATA	
+cursorInfo . . . . . . . . . . .	CONSOLE_CURSOR_INFO  000001DB _DATA	
+cursorXpos1  . . . . . . . . . .	Byte	 00000007 _DATA	
+cursorXpos2  . . . . . . . . . .	Byte	 00000008 _DATA	
+cursorXpos3  . . . . . . . . . .	Byte	 00000009 _DATA	
+cursorXpos4  . . . . . . . . . .	Byte	 0000000A _DATA	
+cursorX  . . . . . . . . . . . .	Byte	 00000003 _DATA	
+cursorYmax . . . . . . . . . . .	Byte	 00000006 _DATA	
+cursorYmin . . . . . . . . . . .	Byte	 00000005 _DATA	
+cursorY  . . . . . . . . . . . .	Byte	 00000004 _DATA	
+cyan . . . . . . . . . . . . . .	Number	 00000003h   
+exit . . . . . . . . . . . . . .	Text   	 INVOKE ExitProcess,0
+fNUMh  . . . . . . . . . . . . .	Byte	 0000001E _DATA	
+fNUMk  . . . . . . . . . . . . .	Byte	 0000001F _DATA	
+fNUMp  . . . . . . . . . . . . .	Byte	 0000001C _DATA	
+fNUMs  . . . . . . . . . . . . .	Byte	 0000001A _DATA	
+fNUMt  . . . . . . . . . . . . .	Byte	 0000001D _DATA	
+fNUMz  . . . . . . . . . . . . .	Byte	 0000001B _DATA	
+fullFound  . . . . . . . . . . .	Byte	 0000000C _DATA	
+gray . . . . . . . . . . . . . .	Number	 00000008h   
+green  . . . . . . . . . . . . .	Number	 00000002h   
+halfFound  . . . . . . . . . . .	Byte	 0000000D _DATA	
+incrementX . . . . . . . . . . .	Byte	 00000001 _DATA	
+incrementY . . . . . . . . . . .	Byte	 00000002 _DATA	
+lightBlue  . . . . . . . . . . .	Number	 00000009h   
+lightCyan  . . . . . . . . . . .	Number	 0000000Bh   
+lightGray  . . . . . . . . . . .	Number	 00000007h   
+lightGreen . . . . . . . . . . .	Number	 0000000Ah   
+lightMagenta . . . . . . . . . .	Number	 0000000Dh   
+lightRed . . . . . . . . . . . .	Number	 0000000Ch   
+lineBottom . . . . . . . . . . .	Number	 0000001Ch   
+lineHorizontal1  . . . . . . . .	Number	 00000008h   
+lineHorizontal2  . . . . . . . .	Number	 0000000Ch   
+lineHorizontal3  . . . . . . . .	Number	 00000010h   
+lineHorizontal4  . . . . . . . .	Number	 00000014h   
+lineHorizontal5  . . . . . . . .	Number	 00000018h   
+lineLeft . . . . . . . . . . . .	Number	 00000000h   
+lineRight  . . . . . . . . . . .	Number	 00000028h   
+lineTop  . . . . . . . . . . . .	Number	 00000004h   
+lineVertical1  . . . . . . . . .	Number	 0000000Ah   
+lineVertical2  . . . . . . . . .	Number	 00000014h   
+lineVertical3  . . . . . . . . .	Number	 0000001Eh   
+magenta  . . . . . . . . . . . .	Number	 00000005h   
+outHandle  . . . . . . . . . . .	DWord	 000001E3 _DATA	
+red  . . . . . . . . . . . . . .	Number	 00000004h   
+result1FULLy . . . . . . . . . .	Number	 00000006h   
+result1HALFy . . . . . . . . . .	Number	 00000006h   
+resultFULLx  . . . . . . . . . .	Number	 00000031h   
+resultHALFx  . . . . . . . . . .	Number	 0000003Fh   
+startPosX  . . . . . . . . . . .	Number	 00000001h   
+startPosY  . . . . . . . . . . .	Number	 00000006h   
+symbolEmpty  . . . . . . . . . .	Byte	 000001D3 _DATA	
+symbolHerc . . . . . . . . . . .	Byte	 000001C9 _DATA	
+symbolKaro . . . . . . . . . . .	Byte	 000001CE _DATA	
+symbolPik  . . . . . . . . . . .	Byte	 000001C0 _DATA	
+symbolSkocko . . . . . . . . . .	Byte	 000001B2 _DATA	
+symbolTref . . . . . . . . . . .	Byte	 000001C4 _DATA	
+symbolZvezda . . . . . . . . . .	Byte	 000001B9 _DATA	
+title1 . . . . . . . . . . . . .	Byte	 00000020 _DATA	
+title2 . . . . . . . . . . . . .	Byte	 00000065 _DATA	
+title3 . . . . . . . . . . . . .	Byte	 000000AE _DATA	
+title4 . . . . . . . . . . . . .	Byte	 000000DA _DATA	
+titleENDx  . . . . . . . . . . .	Number	 0000000Fh   
+titleENDy  . . . . . . . . . . .	Number	 0000001Eh   
+titlePressButtonNewGame  . . . .	Byte	 0000013C _DATA	
+titleTRYAGAIN  . . . . . . . . .	Byte	 00000102 _DATA	
+titleWIN . . . . . . . . . . . .	Byte	 00000111 _DATA	
+titleWinningComb . . . . . . . .	Byte	 0000011E _DATA	
+totallyFound . . . . . . . . . .	Byte	 0000000B _DATA	
+uNUMh  . . . . . . . . . . . . .	Byte	 00000012 _DATA	
+uNUMk  . . . . . . . . . . . . .	Byte	 00000013 _DATA	
+uNUMp  . . . . . . . . . . . . .	Byte	 00000010 _DATA	
+uNUMs  . . . . . . . . . . . . .	Byte	 0000000E _DATA	
+uNUMt  . . . . . . . . . . . . .	Byte	 00000011 _DATA	
+uNUMz  . . . . . . . . . . . . .	Byte	 0000000F _DATA	
+userButton . . . . . . . . . . .	Byte	 00000000 _DATA	
+userComb . . . . . . . . . . . .	Byte	 000001AD _DATA	
+wNUMh  . . . . . . . . . . . . .	Byte	 00000018 _DATA	
+wNUMk  . . . . . . . . . . . . .	Byte	 00000019 _DATA	
+wNUMp  . . . . . . . . . . . . .	Byte	 00000016 _DATA	
+wNUMs  . . . . . . . . . . . . .	Byte	 00000014 _DATA	
+wNUMt  . . . . . . . . . . . . .	Byte	 00000017 _DATA	
+wNUMz  . . . . . . . . . . . . .	Byte	 00000015 _DATA	
+white  . . . . . . . . . . . . .	Number	 0000000Fh   
+winCombGeneratedCNT  . . . . . .	Byte	 0000019F _DATA	
+winningComb  . . . . . . . . . .	Byte	 0000019B _DATA	
+wsprintf . . . . . . . . . . . .	Text   	 wsprintfA
+x11  . . . . . . . . . . . . . .	Number	 00000000h   
+x12  . . . . . . . . . . . . . .	Number	 0000000Ah   
+x13  . . . . . . . . . . . . . .	Number	 00000014h   
+x14  . . . . . . . . . . . . . .	Number	 0000001Eh   
+x15  . . . . . . . . . . . . . .	Number	 00000028h   
+x21  . . . . . . . . . . . . . .	Number	 00000000h   
+x22  . . . . . . . . . . . . . .	Number	 0000000Ah   
+x23  . . . . . . . . . . . . . .	Number	 00000014h   
+x24  . . . . . . . . . . . . . .	Number	 0000001Eh   
+x25  . . . . . . . . . . . . . .	Number	 00000028h   
+x31  . . . . . . . . . . . . . .	Number	 00000000h   
+x32  . . . . . . . . . . . . . .	Number	 0000000Ah   
+x33  . . . . . . . . . . . . . .	Number	 00000014h   
+x34  . . . . . . . . . . . . . .	Number	 0000001Eh   
+x35  . . . . . . . . . . . . . .	Number	 00000028h   
+x41  . . . . . . . . . . . . . .	Number	 00000000h   
+x42  . . . . . . . . . . . . . .	Number	 0000000Ah   
+x43  . . . . . . . . . . . . . .	Number	 00000014h   
+x44  . . . . . . . . . . . . . .	Number	 0000001Eh   
+x45  . . . . . . . . . . . . . .	Number	 00000028h   
+x51  . . . . . . . . . . . . . .	Number	 00000000h   
+x52  . . . . . . . . . . . . . .	Number	 0000000Ah   
+x53  . . . . . . . . . . . . . .	Number	 00000014h   
+x54  . . . . . . . . . . . . . .	Number	 0000001Eh   
+x55  . . . . . . . . . . . . . .	Number	 00000028h   
+x61  . . . . . . . . . . . . . .	Number	 00000000h   
+x62  . . . . . . . . . . . . . .	Number	 0000000Ah   
+x63  . . . . . . . . . . . . . .	Number	 00000014h   
+x64  . . . . . . . . . . . . . .	Number	 0000001Eh   
+x65  . . . . . . . . . . . . . .	Number	 00000028h   
+x71  . . . . . . . . . . . . . .	Number	 00000000h   
+x72  . . . . . . . . . . . . . .	Number	 0000000Ah   
+x73  . . . . . . . . . . . . . .	Number	 00000014h   
+x74  . . . . . . . . . . . . . .	Number	 0000001Eh   
+x75  . . . . . . . . . . . . . .	Number	 00000028h   
+xmax . . . . . . . . . . . . . .	Number	 00000029h   
+xmin . . . . . . . . . . . . . .	Number	 00000000h   
+y11  . . . . . . . . . . . . . .	Number	 00000004h   
+y12  . . . . . . . . . . . . . .	Number	 00000004h   
+y13  . . . . . . . . . . . . . .	Number	 00000004h   
+y14  . . . . . . . . . . . . . .	Number	 00000004h   
+y15  . . . . . . . . . . . . . .	Number	 00000004h   
+y21  . . . . . . . . . . . . . .	Number	 00000008h   
+y22  . . . . . . . . . . . . . .	Number	 00000008h   
+y23  . . . . . . . . . . . . . .	Number	 00000008h   
+y24  . . . . . . . . . . . . . .	Number	 00000008h   
+y25  . . . . . . . . . . . . . .	Number	 00000008h   
+y31  . . . . . . . . . . . . . .	Number	 0000000Ch   
+y32  . . . . . . . . . . . . . .	Number	 0000000Ch   
+y33  . . . . . . . . . . . . . .	Number	 0000000Ch   
+y34  . . . . . . . . . . . . . .	Number	 0000000Ch   
+y35  . . . . . . . . . . . . . .	Number	 0000000Ch   
+y41  . . . . . . . . . . . . . .	Number	 00000010h   
+y42  . . . . . . . . . . . . . .	Number	 00000010h   
+y43  . . . . . . . . . . . . . .	Number	 00000010h   
+y44  . . . . . . . . . . . . . .	Number	 00000010h   
+y45  . . . . . . . . . . . . . .	Number	 00000010h   
+y51  . . . . . . . . . . . . . .	Number	 00000014h   
+y52  . . . . . . . . . . . . . .	Number	 00000014h   
+y53  . . . . . . . . . . . . . .	Number	 00000014h   
+y54  . . . . . . . . . . . . . .	Number	 00000014h   
+y55  . . . . . . . . . . . . . .	Number	 00000014h   
+y61  . . . . . . . . . . . . . .	Number	 00000018h   
+y62  . . . . . . . . . . . . . .	Number	 00000018h   
+y63  . . . . . . . . . . . . . .	Number	 00000018h   
+y64  . . . . . . . . . . . . . .	Number	 00000018h   
+y65  . . . . . . . . . . . . . .	Number	 00000018h   
+y71  . . . . . . . . . . . . . .	Number	 0000001Ch   
+y72  . . . . . . . . . . . . . .	Number	 0000001Ch   
+y73  . . . . . . . . . . . . . .	Number	 0000001Ch   
+y74  . . . . . . . . . . . . . .	Number	 0000001Ch   
+y75  . . . . . . . . . . . . . .	Number	 0000001Ch   
+yellow . . . . . . . . . . . . .	Number	 0000000Eh   
+ymax . . . . . . . . . . . . . .	Number	 0000001Dh   
+ymin . . . . . . . . . . . . . .	Number	 00000000h   
+
+	   0 Warnings
+	   0 Errors
